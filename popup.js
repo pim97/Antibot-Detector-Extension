@@ -473,7 +473,13 @@ async function takeScreenshot() {
       width: app.scrollWidth,
       height: app.scrollHeight,
       windowWidth: app.scrollWidth,
-      windowHeight: app.scrollHeight
+      windowHeight: app.scrollHeight,
+      // Capture the end state, not the first frame of the fade-in.
+      onclone: copy => {
+        const style = copy.createElement('style');
+        style.textContent = '* { animation: none !important; transition: none !important; }';
+        copy.head.append(style);
+      }
     });
     const host = new URL(currentTabUrl).hostname.replace(/[^a-z0-9]/gi, '_').slice(0, 30);
     const time = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
