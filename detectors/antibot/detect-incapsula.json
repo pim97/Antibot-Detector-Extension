@@ -10,27 +10,90 @@
     "vendorUrl": "https://www.imperva.com",
     "icon": "vendor-imperva.png",
     "color": "#00A4E4",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Cloud-based WAF and bot protection with advanced client-side verification.",
+  "info": "Cloud firewall and advanced bot protection.",
   "patterns": {
     "cookies": [
-      { "match": "incap_ses_", "score": 100, "note": "Incapsula session cookie" },
-      { "match": "visid_incap_", "score": 95, "note": "Visitor ID cookie" },
-      { "match": "nlbi_", "score": 85, "note": "Load balancer cookie" },
-      { "match": "reese84", "score": 100, "note": "Advanced bot cookie" }
+      {
+        "match": "incap_ses_",
+        "score": 100,
+        "note": "Session cookie",
+        "prefix": true
+      },
+      {
+        "match": "visid_incap_",
+        "score": 100,
+        "note": "Visitor cookie",
+        "prefix": true
+      },
+      {
+        "match": "nlbi_",
+        "score": 90,
+        "note": "Load balancer cookie",
+        "prefix": true
+      },
+      {
+        "match": "reese84",
+        "score": 100,
+        "note": "Advanced Bot Protection cookie"
+      },
+      {
+        "match": "___utmvc",
+        "score": 95,
+        "note": "Client check cookie"
+      }
+    ],
+    "headers": [
+      {
+        "match": "x-iinfo",
+        "score": 100,
+        "note": "Imperva request header"
+      },
+      {
+        "match": "x-cdn",
+        "score": 95,
+        "note": "Imperva CDN header",
+        "value": "imperva"
+      },
+      {
+        "match": "x-cdn",
+        "score": 95,
+        "note": "Incapsula CDN header",
+        "value": "incapsula"
+      }
     ],
     "urls": [
-      { "match": "/_Incapsula_Resource", "score": 100, "note": "Resource path" }
+      {
+        "match": "/_Incapsula_Resource",
+        "score": 100,
+        "note": "Imperva resource path"
+      }
     ],
     "content": [
-      { "match": "Incapsula incident ID", "score": 100, "note": "Block page indicator" },
-      { "match": "incapsula", "score": 75, "note": "Brand reference" }
+      {
+        "match": "/_Incapsula_Resource",
+        "score": 95,
+        "note": "Imperva loader in page code"
+      },
+      {
+        "match": "Incapsula incident ID",
+        "score": 100,
+        "note": "Imperva block page",
+        "blockPage": true
+      }
     ],
     "globals": [
-      { "match": "reese84", "score": 100, "note": "Reese84 challenge object" },
-      { "match": "___utmvc", "score": 85, "note": "Verification cookie var" }
+      {
+        "match": "reese84",
+        "score": 95,
+        "note": "Advanced Bot Protection object"
+      },
+      {
+        "match": "reese84interrogator",
+        "score": 100,
+        "note": "Advanced Bot Protection script"
+      }
     ]
   }
 }

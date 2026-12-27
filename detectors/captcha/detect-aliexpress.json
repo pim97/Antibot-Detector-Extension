@@ -7,24 +7,43 @@
   },
   "meta": {
     "vendor": "Alibaba Group",
-    "vendorUrl": "https://www.alibaba.com",
+    "vendorUrl": "https://www.alibabacloud.com/product/captcha",
     "icon": "vendor-default.png",
     "color": "#FF6A00",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Slide CAPTCHA used on Alibaba, AliExpress, and Taobao.",
+  "info": "Slider CAPTCHA used by Alibaba, AliExpress and Taobao, and sold as a cloud service.",
   "patterns": {
     "urls": [
-      { "match": "alibaba.com", "score": 70, "note": "Alibaba domain" },
-      { "match": "aliexpress.com", "score": 70, "note": "AliExpress domain" }
+      {
+        "match": "/_____tmd_____/",
+        "score": 100,
+        "note": "Alibaba challenge path"
+      },
+      {
+        "match": "alicdn.com/captcha-frontend/",
+        "score": 100,
+        "note": "Alibaba Cloud CAPTCHA script"
+      }
     ],
-    "content": [
-      { "match": "nc_container", "score": 95, "note": "Alibaba CAPTCHA container" },
-      { "match": "aliyuncs.com", "score": 80, "note": "Aliyun cloud reference" }
+    "globals": [
+      {
+        "match": "initAliyunCaptcha",
+        "score": 100,
+        "note": "Alibaba Cloud CAPTCHA"
+      }
     ],
     "dom": [
-      { "match": "#nc_1_wrapper", "score": 100, "note": "Alibaba slide CAPTCHA" }
+      {
+        "match": "#nc_1_wrapper",
+        "score": 100,
+        "note": "Slider CAPTCHA"
+      },
+      {
+        "match": "#nocaptcha .nc_wrapper",
+        "score": 95,
+        "note": "Slider CAPTCHA"
+      }
     ]
   }
 }

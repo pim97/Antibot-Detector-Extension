@@ -10,21 +10,37 @@
     "vendorUrl": "https://sucuri.net",
     "icon": "vendor-sucuri.png",
     "color": "#86BC25",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Website firewall with DDoS protection and malware scanning.",
+  "info": "Website firewall with DDoS protection.",
   "patterns": {
     "cookies": [
-      { "match": "sucuri_cloudproxy_uuid", "score": 100, "note": "Sucuri proxy UUID" }
+      {
+        "match": "sucuri_cloudproxy_uuid",
+        "score": 100,
+        "note": "Sucuri clearance cookie",
+        "prefix": true
+      }
     ],
     "headers": [
-      { "match": "X-Sucuri-ID", "score": 100, "note": "Sucuri server ID" },
-      { "match": "X-Sucuri-Cache", "score": 90, "note": "Sucuri cache header" }
+      {
+        "match": "x-sucuri-id",
+        "score": 100,
+        "note": "Sucuri server ID"
+      },
+      {
+        "match": "x-sucuri-cache",
+        "score": 95,
+        "note": "Sucuri cache header"
+      }
     ],
     "content": [
-      { "match": "sucuri.net", "score": 85, "note": "Sucuri domain reference" },
-      { "match": "Access Denied - Sucuri", "score": 100, "note": "Block page" }
+      {
+        "match": "Sucuri WebSite Firewall - Access Denied",
+        "score": 100,
+        "note": "Sucuri block page",
+        "blockPage": true
+      }
     ]
   }
 }

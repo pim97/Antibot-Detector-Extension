@@ -10,21 +10,41 @@
     "vendorUrl": "https://friendlycaptcha.com",
     "icon": "vendor-default.png",
     "color": "#5865F2",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "GDPR-compliant proof-of-work CAPTCHA from Germany.",
+  "info": "Proof-of-work CAPTCHA from Germany.",
   "patterns": {
-    "urls": [
-      { "match": "friendlycaptcha.com", "score": 100, "note": "Friendly Captcha domain" },
-      { "match": "cdn.jsdelivr.net/npm/friendly-challenge", "score": 95, "note": "CDN resource" }
+    "hosts": [
+      {
+        "match": "frcapi.com",
+        "score": 100,
+        "note": "Friendly Captcha v2"
+      },
+      {
+        "match": "api.friendlycaptcha.com",
+        "score": 100,
+        "note": "Friendly Captcha v1 API"
+      },
+      {
+        "match": "eu-api.friendlycaptcha.eu",
+        "score": 100,
+        "note": "Friendly Captcha v1 API"
+      }
     ],
-    "content": [
-      { "match": "friendlycaptcha", "score": 95, "note": "Friendly Captcha reference" },
-      { "match": "frc-captcha", "score": 100, "note": "FRC class" }
+    "urls": [
+      {
+        "match": "/npm/(friendly-challenge|@friendlycaptcha/sdk)",
+        "score": 100,
+        "note": "Friendly Captcha script",
+        "regex": true
+      }
     ],
     "dom": [
-      { "match": ".frc-captcha", "score": 100, "note": "FRC container" }
+      {
+        "match": ".frc-captcha",
+        "score": 100,
+        "note": "Friendly Captcha container"
+      }
     ]
   }
 }

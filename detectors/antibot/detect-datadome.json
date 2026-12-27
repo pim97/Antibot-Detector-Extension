@@ -10,31 +10,69 @@
     "vendorUrl": "https://datadome.co",
     "icon": "vendor-datadome.png",
     "color": "#1E3A5F",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Real-time bot protection with device fingerprinting and behavioral analysis.",
+  "info": "Real-time bot protection with device checks and behaviour analysis.",
   "patterns": {
     "cookies": [
-      { "match": "datadome", "score": 100, "note": "Main DataDome cookie" },
-      { "match": "datadome_cid", "score": 95, "note": "Client ID cookie" }
+      {
+        "match": "datadome",
+        "score": 100,
+        "note": "DataDome cookie"
+      }
     ],
-    "urls": [
-      { "match": "datadome.co/captcha", "score": 100, "note": "CAPTCHA endpoint" },
-      { "match": "js.datadome.co", "score": 95, "note": "JavaScript CDN" },
-      { "match": "api.datadome.co", "score": 90, "note": "API endpoint" }
+    "headers": [
+      {
+        "match": "x-datadome",
+        "score": 100,
+        "note": "DataDome header"
+      },
+      {
+        "match": "x-datadome-cid",
+        "score": 100,
+        "note": "DataDome client ID header"
+      },
+      {
+        "match": "x-dd-b",
+        "score": 95,
+        "note": "DataDome block header"
+      }
     ],
-    "content": [
-      { "match": "ddjskey", "score": 100, "note": "DataDome JS key" },
-      { "match": "DataDome", "score": 85, "note": "Brand name in page" }
+    "hosts": [
+      {
+        "match": "js.datadome.co",
+        "score": 100,
+        "note": "DataDome script"
+      },
+      {
+        "match": "api-js.datadome.co",
+        "score": 100,
+        "note": "DataDome signal collector"
+      },
+      {
+        "match": "captcha-delivery.com",
+        "score": 100,
+        "note": "DataDome challenge host"
+      }
     ],
     "globals": [
-      { "match": "ddjskey", "score": 100, "note": "DataDome key variable" },
-      { "match": "datadome", "score": 95, "note": "DataDome namespace" }
+      {
+        "match": "ddjskey",
+        "score": 100,
+        "note": "DataDome key"
+      },
+      {
+        "match": "ddoptions",
+        "score": 85,
+        "note": "DataDome options"
+      }
     ],
-    "dom": [
-      { "match": ".datadome-captcha", "score": 100, "note": "CAPTCHA container" },
-      { "match": "#datadome-captcha", "score": 100, "note": "CAPTCHA element ID" }
+    "content": [
+      {
+        "match": "ddjskey",
+        "score": 95,
+        "note": "DataDome key in page code"
+      }
     ]
   }
 }

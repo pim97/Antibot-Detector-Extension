@@ -7,19 +7,24 @@
   },
   "meta": {
     "vendor": "Ocule",
-    "vendorUrl": "https://www.ocule.com",
+    "vendorUrl": "https://ocule.co.uk",
     "icon": "vendor-default.png",
     "color": "#7C3AED",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "AI-powered bot detection and fraud prevention.",
+  "info": "Bot detection script used by online shops.",
   "patterns": {
-    "urls": [
-      { "match": "ocule.com", "score": 100, "note": "Ocule domain" }
-    ],
-    "content": [
-      { "match": "ocule", "score": 85, "note": "Ocule reference" }
+    "hosts": [
+      {
+        "match": "ocule.co.uk",
+        "score": 100,
+        "note": "Ocule host"
+      },
+      {
+        "match": "ocule.com",
+        "score": 100,
+        "note": "Ocule host"
+      }
     ]
   }
 }

@@ -1,23 +1,28 @@
 {
   "detector": {
     "id": "clipboard-fingerprint",
-    "label": "Clipboard Fingerprinting",
+    "label": "Clipboard Access",
     "active": true,
     "type": "fingerprint"
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API",
     "icon": "vendor-default.png",
-    "color": "#EC4899",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Accesses clipboard content to identify users based on copied data patterns.",
+  "info": "Reads the clipboard.",
   "patterns": {
     "jsHooks": [
-      { "target": "Clipboard.prototype.readText", "score": 95, "note": "Reads clipboard text content" },
-      { "target": "Clipboard.prototype.read", "score": 90, "note": "Reads clipboard data" },
-      { "target": "navigator.clipboard.readText", "score": 95, "note": "Navigator clipboard read" }
+      {
+        "target": "Clipboard.read",
+        "score": 90,
+        "note": "Reads clipboard data"
+      },
+      {
+        "target": "Clipboard.readText",
+        "score": 90,
+        "note": "Reads clipboard text"
+      }
     ]
   }
 }

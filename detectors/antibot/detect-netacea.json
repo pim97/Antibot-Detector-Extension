@@ -1,0 +1,30 @@
+{
+  "detector": {
+    "id": "netacea",
+    "label": "Netacea",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Netacea",
+    "vendorUrl": "https://netacea.com",
+    "icon": "vendor-default.png",
+    "color": "#0B7285",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Server-side bot detection.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "_mitata",
+        "score": 100,
+        "note": "Netacea cookie"
+      },
+      {
+        "match": "_mitatacaptcha",
+        "score": 100,
+        "note": "Netacea CAPTCHA cookie"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "detector": {
+    "id": "capjs",
+    "label": "Cap",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "Cap",
+    "vendorUrl": "https://capjs.js.org",
+    "icon": "vendor-default.png",
+    "color": "#475569",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Open source proof-of-work CAPTCHA.",
+  "patterns": {
+    "dom": [
+      {
+        "match": "cap-widget",
+        "score": 95,
+        "note": "Cap widget"
+      }
+    ]
+  }
+}

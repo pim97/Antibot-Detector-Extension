@@ -1,29 +1,37 @@
 {
   "detector": {
     "id": "reblaze",
-    "label": "Reblaze",
+    "label": "Reblaze (Link11)",
     "active": true,
     "type": "antibot"
   },
   "meta": {
-    "vendor": "Reblaze Technologies",
+    "vendor": "Link11",
     "vendorUrl": "https://www.reblaze.com",
     "icon": "vendor-reblaze.png",
     "color": "#00B4D8",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Cloud-native web security platform with bot mitigation.",
+  "info": "Cloud web security with bot mitigation.",
   "patterns": {
     "cookies": [
-      { "match": "rbzid", "score": 100, "note": "Reblaze session ID" },
-      { "match": "rbzsessionid", "score": 95, "note": "Reblaze session cookie" }
+      {
+        "match": "rbzid",
+        "score": 100,
+        "note": "Clearance cookie"
+      },
+      {
+        "match": "rbzsessionid",
+        "score": 100,
+        "note": "Session cookie"
+      }
     ],
-    "headers": [
-      { "match": "X-Reblaze", "score": 100, "note": "Reblaze header" }
-    ],
-    "content": [
-      { "match": "reblaze", "score": 80, "note": "Reblaze reference" }
+    "globals": [
+      {
+        "match": "rbzns",
+        "score": 90,
+        "note": "Reblaze namespace"
+      }
     ]
   }
 }

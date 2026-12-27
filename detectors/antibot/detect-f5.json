@@ -1,30 +1,50 @@
 {
   "detector": {
     "id": "f5",
-    "label": "F5 Shape Security",
+    "label": "F5 BIG-IP Advanced WAF",
     "active": true,
     "type": "antibot"
   },
   "meta": {
-    "vendor": "F5 Networks",
-    "vendorUrl": "https://www.f5.com/products/security/shape-security",
+    "vendor": "F5",
+    "vendorUrl": "https://www.f5.com/products/big-ip-services/advanced-waf",
     "icon": "vendor-f5.png",
     "color": "#E4002B",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Advanced bot defense using client-side telemetry and ML classification.",
+  "info": "BIG-IP application firewall with bot defense and JavaScript challenges.",
   "patterns": {
     "cookies": [
-      { "match": "TS", "score": 80, "note": "F5 session cookie prefix", "isPrefix": true },
-      { "match": "TSxxxxxxxx", "score": 85, "note": "F5 tracking cookie pattern" }
+      {
+        "match": "^TSPD_\\d+$",
+        "score": 100,
+        "note": "Bot defense cookie",
+        "regex": true,
+        "caseSensitive": true
+      },
+      {
+        "match": "^TS[0-9a-f]{6,12}(_\\d+)?$",
+        "score": 95,
+        "note": "BIG-IP security cookie",
+        "regex": true,
+        "caseSensitive": true
+      }
     ],
     "urls": [
-      { "match": "/tspd/", "score": 95, "note": "F5 challenge path" }
+      {
+        "match": "/TSPD/",
+        "score": 100,
+        "note": "BIG-IP challenge script",
+        "caseSensitive": true
+      }
     ],
     "content": [
-      { "match": "f5_cspm", "score": 100, "note": "F5 client-side protection" },
-      { "match": "F5_ST", "score": 90, "note": "F5 session token" }
+      {
+        "match": "The requested URL was rejected. Please consult with your administrator",
+        "score": 95,
+        "note": "BIG-IP block page",
+        "blockPage": true
+      }
     ]
   }
 }

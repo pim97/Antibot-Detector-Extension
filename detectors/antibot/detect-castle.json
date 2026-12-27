@@ -1,0 +1,30 @@
+{
+  "detector": {
+    "id": "castle",
+    "label": "Castle",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Castle",
+    "vendorUrl": "https://castle.io",
+    "icon": "vendor-default.png",
+    "color": "#334155",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Account abuse and bot detection.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "cdn.castle.io",
+        "score": 100,
+        "note": "Castle script"
+      },
+      {
+        "match": "m.castle.io",
+        "score": 100,
+        "note": "Castle collector"
+      }
+    ]
+  }
+}

@@ -10,28 +10,55 @@
     "vendorUrl": "https://www.geetest.com",
     "icon": "vendor-geetest.png",
     "color": "#1BA8FF",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Chinese CAPTCHA with slide and click challenges.",
+  "info": "Slider, icon and invisible challenges.",
   "patterns": {
-    "urls": [
-      { "match": "geetest.com", "score": 100, "note": "GeeTest domain" },
-      { "match": "gt.geetest.com", "score": 100, "note": "GeeTest API" },
-      { "match": "gcaptcha4.geetest.com", "score": 95, "note": "GeeTest v4" }
-    ],
-    "content": [
-      { "match": "initGeetest", "score": 100, "note": "GeeTest init function" },
-      { "match": "initGeetest4", "score": 100, "note": "GeeTest v4 init" },
-      { "match": "geetest", "score": 85, "note": "GeeTest reference" }
-    ],
-    "dom": [
-      { "match": ".geetest_holder", "score": 100, "note": "GeeTest container" },
-      { "match": "#geetest-wrap", "score": 95, "note": "GeeTest wrapper" }
+    "hosts": [
+      {
+        "match": "static.geetest.com",
+        "score": 100,
+        "note": "GeeTest script"
+      },
+      {
+        "match": "api.geetest.com",
+        "score": 100,
+        "note": "GeeTest API"
+      },
+      {
+        "match": "gcaptcha4.geetest.com",
+        "score": 100,
+        "note": "GeeTest v4"
+      },
+      {
+        "match": "geevisit.com",
+        "score": 100,
+        "note": "GeeTest host"
+      }
     ],
     "globals": [
-      { "match": "initGeetest", "score": 100, "note": "GeeTest init" },
-      { "match": "initGeetest4", "score": 100, "note": "GeeTest v4 init" }
+      {
+        "match": "initGeetest",
+        "score": 100,
+        "note": "GeeTest v3"
+      },
+      {
+        "match": "initGeetest4",
+        "score": 100,
+        "note": "GeeTest v4"
+      }
+    ],
+    "dom": [
+      {
+        "match": ".geetest_holder",
+        "score": 100,
+        "note": "GeeTest container"
+      },
+      {
+        "match": ".geetest_captcha",
+        "score": 100,
+        "note": "GeeTest v4 container"
+      }
     ]
   }
 }

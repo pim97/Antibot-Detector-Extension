@@ -7,34 +7,65 @@
   },
   "meta": {
     "vendor": "Cloudflare, Inc.",
-    "vendorUrl": "https://www.cloudflare.com/products/bot-management/",
+    "vendorUrl": "https://www.cloudflare.com/application-services/products/bot-management/",
     "icon": "vendor-cloudflare.png",
     "color": "#F6821F",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Enterprise-grade bot management using machine learning, behavioral analysis, and challenge pages.",
+  "info": "Bot scoring, JavaScript detections and challenge pages. A site that only uses the Cloudflare CDN is not reported.",
   "patterns": {
     "cookies": [
-      { "match": "__cf_bm", "score": 95, "note": "Bot management session cookie" },
-      { "match": "cf_clearance", "score": 100, "note": "Challenge clearance token" },
-      { "match": "__cflb", "score": 80, "note": "Load balancer cookie" }
+      {
+        "match": "__cf_bm",
+        "score": 95,
+        "note": "Bot management cookie"
+      },
+      {
+        "match": "cf_clearance",
+        "score": 100,
+        "note": "Challenge clearance cookie"
+      },
+      {
+        "match": "cf_chl_",
+        "score": 95,
+        "note": "Challenge cookie",
+        "prefix": true
+      }
+    ],
+    "headers": [
+      {
+        "match": "cf-mitigated",
+        "score": 100,
+        "note": "Cloudflare challenged this request",
+        "value": "challenge"
+      }
     ],
     "urls": [
-      { "match": "cdn-cgi/challenge-platform", "score": 95, "note": "Challenge platform endpoint" },
-      { "match": "challenges.cloudflare.com", "score": 100, "note": "Challenge domain" },
-      { "match": "/cdn-cgi/scripts/", "score": 70, "note": "CDN script resources" }
+      {
+        "match": "^https?://(?!challenges\\.cloudflare\\.com)[^/]+/cdn-cgi/challenge-platform/",
+        "score": 95,
+        "note": "Challenge platform and JavaScript detections",
+        "regex": true
+      }
     ],
     "content": [
-      { "match": "cf-browser-verification", "score": 100, "note": "Browser verification element" },
-      { "match": "turnstile.render", "score": 100, "note": "Turnstile CAPTCHA init" },
-      { "match": "__cf_chl_ctx", "score": 90, "note": "Challenge context variable" },
-      { "match": "Checking your browser", "score": 85, "note": "Challenge page text" }
+      {
+        "match": "_cf_chl_opt",
+        "score": 95,
+        "note": "Challenge options in page code"
+      },
+      {
+        "match": "/cdn-cgi/challenge-platform/",
+        "score": 90,
+        "note": "Challenge platform loader"
+      }
     ],
     "globals": [
-      { "match": "_cf_chl_opt", "score": 95, "note": "Challenge options object" },
-      { "match": "turnstile", "score": 95, "note": "Turnstile API object" },
-      { "match": "__cfRLUnblockHandlers", "score": 80, "note": "Rate limit handlers" }
+      {
+        "match": "_cf_chl_opt",
+        "score": 100,
+        "note": "Challenge options object"
+      }
     ]
   }
 }

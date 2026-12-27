@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "id": "cloudflare-waitingroom",
+    "label": "Cloudflare Waiting Room",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Cloudflare, Inc.",
+    "vendorUrl": "https://www.cloudflare.com/application-services/products/waiting-room/",
+    "icon": "vendor-cloudflare.png",
+    "color": "#F6821F",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Queue that limits how many visitors reach the site at once.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "__cfwaitingroom",
+        "score": 100,
+        "note": "Waiting Room cookie",
+        "prefix": true
+      }
+    ]
+  }
+}

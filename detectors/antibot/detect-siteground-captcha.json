@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "id": "siteground-captcha",
+    "label": "SiteGround Anti-Bot",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "SiteGround",
+    "vendorUrl": "https://www.siteground.com",
+    "icon": "vendor-default.png",
+    "color": "#5B21B6",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Hosting-level check that shows a CAPTCHA to suspected bots.",
+  "patterns": {
+    "headers": [
+      {
+        "match": "sg-captcha",
+        "score": 100,
+        "note": "SiteGround asked for a CAPTCHA"
+      }
+    ],
+    "urls": [
+      {
+        "match": "/.well-known/sgcaptcha/",
+        "score": 100,
+        "note": "SiteGround CAPTCHA path"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "detector": {
+    "id": "radware",
+    "label": "Radware Bot Manager",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Radware",
+    "vendorUrl": "https://www.radware.com/products/bot-manager/",
+    "icon": "vendor-default.png",
+    "color": "#0F766E",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Bot detection, formerly ShieldSquare.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "^__uzm[a-f]$",
+        "score": 100,
+        "note": "Bot Manager cookie",
+        "regex": true
+      }
+    ],
+    "hosts": [
+      {
+        "match": "perfdrive.com",
+        "score": 100,
+        "note": "Radware challenge host"
+      }
+    ]
+  }
+}

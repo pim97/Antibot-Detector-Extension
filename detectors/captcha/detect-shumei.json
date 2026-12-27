@@ -1,0 +1,30 @@
+{
+  "detector": {
+    "id": "shumei",
+    "label": "Shumei",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "Shumei",
+    "vendorUrl": "https://www.ishumei.com",
+    "icon": "vendor-default.png",
+    "color": "#4F46E5",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "CAPTCHA and device checks used mostly on Chinese sites.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "fengkongcloud.com",
+        "score": 100,
+        "note": "Shumei host"
+      },
+      {
+        "match": "fengkongcloud.cn",
+        "score": 100,
+        "note": "Shumei host"
+      }
+    ]
+  }
+}

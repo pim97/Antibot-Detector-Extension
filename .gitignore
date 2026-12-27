@@ -26,13 +26,11 @@ node_modules/
 *.log
 npm-debug.log*
 
-# Test files
-test/
-tests/
-*.test.js
-*.spec.js
 
 # Development files
 .env
 .env.local
 
+
+# Store package
+dist/

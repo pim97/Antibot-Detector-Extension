@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "id": "azure-waf",
+    "label": "Azure WAF",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Microsoft",
+    "vendorUrl": "https://azure.microsoft.com/products/web-application-firewall/",
+    "icon": "vendor-default.png",
+    "color": "#0078D4",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Microsoft web application firewall with a JavaScript challenge and CAPTCHA.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "^(afd|appgw)_azwaf_",
+        "score": 100,
+        "note": "Azure WAF challenge cookie",
+        "regex": true
+      }
+    ]
+  }
+}

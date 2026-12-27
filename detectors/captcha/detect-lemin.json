@@ -1,0 +1,25 @@
+{
+  "detector": {
+    "id": "lemin",
+    "label": "Lemin",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "Lemin",
+    "vendorUrl": "https://www.leminnow.com",
+    "icon": "vendor-default.png",
+    "color": "#EA580C",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Puzzle CAPTCHA.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "api.leminnow.com",
+        "score": 100,
+        "note": "Lemin script"
+      }
+    ]
+  }
+}

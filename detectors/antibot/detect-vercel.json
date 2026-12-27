@@ -1,0 +1,39 @@
+{
+  "detector": {
+    "id": "vercel",
+    "label": "Vercel Firewall",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Vercel",
+    "vendorUrl": "https://vercel.com/docs/vercel-firewall",
+    "icon": "vendor-default.png",
+    "color": "#111111",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Attack mode, checkpoint challenge and BotID checks.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "_vcrcs",
+        "score": 100,
+        "note": "Checkpoint clearance cookie"
+      }
+    ],
+    "headers": [
+      {
+        "match": "x-vercel-mitigated",
+        "score": 100,
+        "note": "Vercel challenged or refused this request"
+      }
+    ],
+    "urls": [
+      {
+        "match": "/.well-known/vercel/security/",
+        "score": 100,
+        "note": "Checkpoint challenge"
+      }
+    ]
+  }
+}

@@ -1,21 +1,23 @@
 {
   "detector": {
     "id": "battery-fingerprint",
-    "label": "Battery API Fingerprinting",
+    "label": "Battery Status Access",
     "active": true,
     "type": "fingerprint"
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/Battery_Status_API",
     "icon": "vendor-default.png",
-    "color": "#F59E0B",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Extracts battery level and charging status for device identification.",
+  "info": "Reads the battery level.",
   "patterns": {
     "jsHooks": [
-      { "target": "Navigator.prototype.getBattery", "score": 100, "note": "Gets battery status information" }
+      {
+        "target": "Navigator.getBattery",
+        "score": 90,
+        "note": "Reads battery status"
+      }
     ]
   }
 }

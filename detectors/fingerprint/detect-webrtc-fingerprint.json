@@ -1,24 +1,29 @@
 {
   "detector": {
     "id": "webrtc-fingerprint",
-    "label": "WebRTC Fingerprinting",
+    "label": "WebRTC Fingerprint",
     "active": true,
-    "type": "fingerprint"
+    "type": "fingerprint",
+    "minMatches": 2
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API",
     "icon": "vendor-default.png",
-    "color": "#6366F1",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Uses WebRTC to leak local and public IP addresses for network-based fingerprinting.",
+  "info": "Opens a peer connection, which can reveal network addresses.",
   "patterns": {
     "jsHooks": [
-      { "target": "RTCPeerConnection.prototype.createDataChannel", "score": 95, "note": "Creates WebRTC data channel" },
-      { "target": "RTCPeerConnection.prototype.createOffer", "score": 90, "note": "Creates WebRTC offer" },
-      { "target": "RTCPeerConnection.prototype.createAnswer", "score": 90, "note": "Creates WebRTC answer" },
-      { "target": "RTCPeerConnection.prototype.setLocalDescription", "score": 85, "note": "Sets local description" }
+      {
+        "target": "RTCPeerConnection.createDataChannel",
+        "score": 85,
+        "note": "Creates a data channel"
+      },
+      {
+        "target": "RTCPeerConnection.createOffer",
+        "score": 85,
+        "note": "Creates a connection offer"
+      }
     ]
   }
 }

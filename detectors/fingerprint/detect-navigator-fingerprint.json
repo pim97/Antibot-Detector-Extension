@@ -1,24 +1,64 @@
 {
   "detector": {
     "id": "navigator-fingerprint",
-    "label": "Navigator Fingerprinting",
+    "label": "Navigator Fingerprint",
     "active": true,
-    "type": "fingerprint"
+    "type": "fingerprint",
+    "minMatches": 7
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator",
     "icon": "vendor-default.png",
-    "color": "#14B8A6",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Collects browser and system information from Navigator object for fingerprinting.",
+  "info": "Reads many browser details at once.",
   "patterns": {
     "jsHooks": [
-      { "target": "Navigator.prototype.userAgent", "score": 90, "note": "Gets user agent string" },
-      { "target": "Navigator.prototype.platform", "score": 85, "note": "Gets platform info" },
-      { "target": "Navigator.prototype.language", "score": 80, "note": "Gets language setting" },
-      { "target": "Navigator.prototype.languages", "score": 80, "note": "Gets language preferences" }
+      {
+        "target": "Navigator.userAgent",
+        "score": 60,
+        "note": "Reads navigator.userAgent"
+      },
+      {
+        "target": "Navigator.platform",
+        "score": 60,
+        "note": "Reads navigator.platform"
+      },
+      {
+        "target": "Navigator.vendor",
+        "score": 60,
+        "note": "Reads navigator.vendor"
+      },
+      {
+        "target": "Navigator.language",
+        "score": 60,
+        "note": "Reads navigator.language"
+      },
+      {
+        "target": "Navigator.languages",
+        "score": 60,
+        "note": "Reads navigator.languages"
+      },
+      {
+        "target": "Navigator.plugins",
+        "score": 60,
+        "note": "Reads navigator.plugins"
+      },
+      {
+        "target": "Navigator.mimeTypes",
+        "score": 60,
+        "note": "Reads navigator.mimeTypes"
+      },
+      {
+        "target": "Navigator.webdriver",
+        "score": 60,
+        "note": "Reads navigator.webdriver"
+      },
+      {
+        "target": "Navigator.doNotTrack",
+        "score": 60,
+        "note": "Reads navigator.doNotTrack"
+      }
     ]
   }
 }

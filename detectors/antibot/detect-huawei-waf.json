@@ -1,0 +1,30 @@
+{
+  "detector": {
+    "id": "huawei-waf",
+    "label": "Huawei Cloud WAF",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Huawei Cloud",
+    "vendorUrl": "https://www.huaweicloud.com/product/waf.html",
+    "icon": "vendor-default.png",
+    "color": "#C7000B",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Web application firewall with bot checks.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "HWWAFSESID",
+        "score": 100,
+        "note": "WAF session cookie"
+      },
+      {
+        "match": "HWWAFSESTIME",
+        "score": 100,
+        "note": "WAF session time cookie"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "detector": {
+    "id": "capy",
+    "label": "Capy Puzzle",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "Capy",
+    "vendorUrl": "https://www.capy.me",
+    "icon": "vendor-default.png",
+    "color": "#CA8A04",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Puzzle CAPTCHA used mostly in Japan.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "api.capy.me",
+        "score": 100,
+        "note": "Capy script"
+      },
+      {
+        "match": "jp.api.capy.me",
+        "score": 100,
+        "note": "Capy script"
+      }
+    ]
+  }
+}

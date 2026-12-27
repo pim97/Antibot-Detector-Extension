@@ -1,0 +1,25 @@
+{
+  "detector": {
+    "id": "bunny-shield",
+    "label": "Bunny Shield",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "bunny.net",
+    "vendorUrl": "https://bunny.net/shield/",
+    "icon": "vendor-default.png",
+    "color": "#FF7A1A",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Firewall and bot checks of the Bunny CDN.",
+  "patterns": {
+    "urls": [
+      {
+        "match": "/.bunny-shield/",
+        "score": 100,
+        "note": "Bunny Shield challenge path"
+      }
+    ]
+  }
+}

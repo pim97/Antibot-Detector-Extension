@@ -17,10 +17,10 @@ const SCRAPPEY_WEBSITE = 'https://scrappey.com';
  * Initialize the popup
  */
 document.addEventListener('DOMContentLoaded', async () => {
-  console.log('[Scrappey] Popup initialized');
-  
   // Initialize UI elements
   initializeEventListeners();
+  
+  document.getElementById('version').textContent = `v${chrome.runtime.getManifest().version}`;
   
   // Load settings
   await loadSettings();
@@ -50,10 +50,8 @@ function initializeEventListeners() {
   document.getElementById('rescanBtn')?.addEventListener('click', rescanPage);
   
   // Settings controls
-  document.getElementById('cacheDuration')?.addEventListener('input', handleCacheDurationChange);
   document.getElementById('showFingerprinting')?.addEventListener('change', saveSettings);
   document.getElementById('autoScan')?.addEventListener('change', saveSettings);
-  document.getElementById('clearCacheBtn')?.addEventListener('click', clearCache);
   
   // API Key
   document.getElementById('saveApiKey')?.addEventListener('click', saveApiKey);
@@ -78,7 +76,7 @@ async function loadCurrentTab() {
     setMascotState('scanning');
     updateStatus('Scanning...');
     
-    // Load cached detections or run new scan
+    // Show the scan of this tab, or run one if there is none yet
     await loadDetections();
     
   } catch (error) {
@@ -112,37 +110,33 @@ function updateTabInfo(tab) {
 }
 
 /**
- * Load detections from background script
+ * Show the detections of the current tab
  */
-async function loadDetections() {
+async function loadDetections(type = 'GET_DETECTIONS') {
+  let response;
   try {
-    const response = await chrome.runtime.sendMessage({
-      type: 'GET_DETECTIONS',
-      tabId: currentTabId,
-      url: currentTabUrl
-    });
-    
-    if (response && response.detections) {
-      currentDetections = response.detections;
-      renderDetections(currentDetections);
-      updateStats(currentDetections);
-      
-      if (currentDetections.length > 0) {
-        setMascotState('found');
-        updateStatus(`Found ${currentDetections.length} protection${currentDetections.length > 1 ? 's' : ''}`);
-      } else {
-        setMascotState('idle');
-        updateStatus('No protections detected');
-      }
-    } else {
-      setMascotState('idle');
-      updateStatus('Ready to scan');
-    }
-    
+    response = await chrome.runtime.sendMessage({ type, tabId: currentTabId });
   } catch (error) {
     console.error('[Scrappey] Error loading detections:', error);
-    setMascotState('idle');
-    updateStatus('Scan complete');
+  }
+
+  currentDetections = response?.detections || [];
+  renderDetections(currentDetections);
+  updateStats(currentDetections);
+
+  const count = currentDetections.length;
+  setMascotState(count ? 'found' : 'idle');
+  if (!response) {
+    updateStatus('Scan failed');
+  } else if (!response.enabled) {
+    updateStatus('Disabled');
+  } else if (!response.scanned) {
+    updateStatus('Not scanned yet');
+  } else if (response.status >= 400) {
+    // An error status usually means that the page itself was refused.
+    updateStatus(`HTTP ${response.status}: page refused or challenged`);
+  } else {
+    updateStatus(count ? `Found ${count} item${count > 1 ? 's' : ''}` : 'No protections detected');
   }
 }
 
@@ -192,22 +186,8 @@ function updateStatus(text) {
  * Update statistics cards
  */
 function updateStats(detections) {
-  const stats = {
-    antibot: 0,
-    captcha: 0,
-    fingerprint: 0
-  };
-  
-  detections.forEach(d => {
-    const category = (d.category || '').toLowerCase();
-    if (category.includes('anti') || category.includes('bot')) {
-      stats.antibot++;
-    } else if (category.includes('captcha')) {
-      stats.captcha++;
-    } else if (category.includes('fingerprint')) {
-      stats.fingerprint++;
-    }
-  });
+  const stats = { antibot: 0, captcha: 0, fingerprint: 0 };
+  detections.forEach(d => { stats[d.type]++; });
   
   document.getElementById('antibotCount').textContent = stats.antibot;
   document.getElementById('captchaCount').textContent = stats.captcha;
@@ -217,13 +197,14 @@ function updateStats(detections) {
   const statusCard = document.getElementById('statusCard');
   const statusText = document.getElementById('statusText');
   const total = detections.length;
+  // Fingerprinting alone does not block anyone, so it does not raise the level.
+  const protections = stats.antibot + stats.captcha;
   
   statusCard.classList.remove('warning', 'danger');
   
-  if (total === 0) {
+  if (protections === 0) {
     statusText.textContent = 'Clean';
-    statusCard.classList.remove('warning', 'danger');
-  } else if (total <= 2) {
+  } else if (protections <= 2) {
     statusText.textContent = 'Low';
     statusCard.classList.add('warning');
   } else {
@@ -315,193 +296,20 @@ function formatDetectionReasons(matches) {
 }
 
 /**
- * Get user-friendly explanation based on detection type
+ * What a detection means for the visitor, by category. The rule file describes the product.
  */
-function getDetectionExplanation(detection) {
-  const id = (detection.id || '').toLowerCase();
-  const name = (detection.name || '').toLowerCase();
-  
-  // Antibot explanations
-  const explanations = {
-    // Anti-bot systems
-    'cloudflare': {
-      what: 'Cloudflare Bot Protection',
-      meaning: 'This website uses Cloudflare to block automated access. You may see "Checking your browser" pages.',
-      impact: 'Automated scripts will be blocked unless they can mimic real browser behavior.'
-    },
-    'akamai': {
-      what: 'Akamai Bot Manager',
-      meaning: 'Enterprise-level bot detection that analyzes your browser fingerprint and behavior.',
-      impact: 'Very difficult to bypass with simple automation tools.'
-    },
-    'datadome': {
-      what: 'DataDome Protection',
-      meaning: 'AI-powered bot detection that monitors mouse movements and browsing patterns.',
-      impact: 'Blocks scrapers, credential stuffing, and account takeover attempts.'
-    },
-    'perimeterx': {
-      what: 'PerimeterX/HUMAN Security',
-      meaning: 'Advanced bot detection using behavioral analysis and machine learning.',
-      impact: 'Detects and blocks automated browsers and headless tools.'
-    },
-    'kasada': {
-      what: 'Kasada Protection',
-      meaning: 'Military-grade bot protection with proof-of-work challenges.',
-      impact: 'Extremely difficult to bypass, often used by high-security sites.'
-    },
-    'incapsula': {
-      what: 'Imperva Incapsula',
-      meaning: 'Cloud-based security that protects against bots and DDoS attacks.',
-      impact: 'Blocks suspicious traffic patterns and known bot signatures.'
-    },
-    'shape': {
-      what: 'Shape Security (F5)',
-      meaning: 'Enterprise bot protection used by banks and major retailers.',
-      impact: 'Uses advanced JavaScript challenges and device fingerprinting.'
-    },
-    
-    // CAPTCHAs
-    'recaptcha': {
-      what: 'Google reCAPTCHA',
-      meaning: 'Google\'s CAPTCHA system that may show image puzzles or run invisibly.',
-      impact: 'Requires human interaction or CAPTCHA solving service to proceed.'
-    },
-    'hcaptcha': {
-      what: 'hCaptcha',
-      meaning: 'Privacy-focused CAPTCHA that shows image selection challenges.',
-      impact: 'Similar to reCAPTCHA but rewards website owners for usage.'
-    },
-    'funcaptcha': {
-      what: 'FunCaptcha (Arkose Labs)',
-      meaning: 'Interactive puzzle CAPTCHA with rotating 3D images.',
-      impact: 'Difficult to solve automatically, often used by social media sites.'
-    },
-    'geetest': {
-      what: 'GeeTest CAPTCHA',
-      meaning: 'Slider or click-based CAPTCHA popular in Asian markets.',
-      impact: 'Requires completing a sliding puzzle or clicking specific areas.'
-    },
-    'turnstile': {
-      what: 'Cloudflare Turnstile',
-      meaning: 'Cloudflare\'s free, privacy-preserving CAPTCHA alternative.',
-      impact: 'Usually runs invisibly but may show challenges for suspicious traffic.'
-    },
-    
-    // Fingerprinting
-    'canvas': {
-      what: 'Canvas Fingerprinting',
-      meaning: 'Tracks you by how your browser draws graphics. Each device creates a unique "fingerprint".',
-      impact: 'Used to identify returning visitors even without cookies.'
-    },
-    'webgl': {
-      what: 'WebGL Fingerprinting',
-      meaning: 'Uses 3D graphics capabilities to identify your specific device.',
-      impact: 'Reveals GPU model and driver information for tracking.'
-    },
-    'audio': {
-      what: 'Audio Fingerprinting',
-      meaning: 'Analyzes how your device processes sound to create a unique ID.',
-      impact: 'Works even in incognito mode; hard to spoof.'
-    },
-    'font': {
-      what: 'Font Fingerprinting',
-      meaning: 'Detects which fonts are installed on your system.',
-      impact: 'Different font combinations help identify unique devices.'
-    },
-    'navigator': {
-      what: 'Navigator Fingerprinting',
-      meaning: 'Collects browser settings like language, timezone, and screen size.',
-      impact: 'Combined with other data, creates a unique browser identity.'
-    },
-    'screen': {
-      what: 'Screen Fingerprinting',
-      meaning: 'Records your screen resolution and display properties.',
-      impact: 'Helps identify devices even when other identifiers are blocked.'
-    },
-    'webrtc': {
-      what: 'WebRTC Leak Detection',
-      meaning: 'Can reveal your real IP address even when using a VPN.',
-      impact: 'Serious privacy concern for users trying to stay anonymous.'
-    },
-    'battery': {
-      what: 'Battery API Access',
-      meaning: 'Accesses your device battery level for tracking.',
-      impact: 'Unique battery drain patterns can identify devices.'
-    },
-    'performance': {
-      what: 'Performance Fingerprinting',
-      meaning: 'Measures your device speed to create a unique profile.',
-      impact: 'Different hardware performs tasks at different speeds.'
-    },
-    'media': {
-      what: 'Media Device Fingerprinting',
-      meaning: 'Lists your cameras and microphones for identification.',
-      impact: 'Number and type of media devices help identify you.'
-    },
-    'geolocation': {
-      what: 'Geolocation Tracking',
-      meaning: 'Requests access to your physical location.',
-      impact: 'Reveals where you are, even without GPS, using IP and network info.'
-    },
-    'storage': {
-      what: 'Storage Fingerprinting',
-      meaning: 'Uses browser storage to track you across sessions.',
-      impact: 'Stores identifiers that persist even after clearing cookies.'
-    },
-    'timezone': {
-      what: 'Timezone Detection',
-      meaning: 'Records your timezone to help identify your location.',
-      impact: 'Combined with language settings, narrows down your region.'
-    },
-    'hardware': {
-      what: 'Hardware Fingerprinting',
-      meaning: 'Detects CPU cores, memory size, and device capabilities.',
-      impact: 'Unique hardware combinations identify specific devices.'
-    }
-  };
-  
-  // Find matching explanation
-  for (const [key, info] of Object.entries(explanations)) {
-    if (id.includes(key) || name.includes(key)) {
-      return info;
-    }
-  }
-  
-  // Default explanation based on category
-  const category = (detection.category || '').toLowerCase();
-  if (category.includes('anti') || category.includes('bot')) {
-    return {
-      what: 'Bot Protection System',
-      meaning: 'This website uses anti-bot technology to detect and block automated access.',
-      impact: 'Automated tools may be blocked or challenged.'
-    };
-  } else if (category.includes('captcha')) {
-    return {
-      what: 'CAPTCHA Challenge',
-      meaning: 'This website uses CAPTCHAs to verify that visitors are human.',
-      impact: 'You may need to solve puzzles or click checkboxes to proceed.'
-    };
-  } else if (category.includes('fingerprint')) {
-    return {
-      what: 'Browser Fingerprinting',
-      meaning: 'This website collects device information to identify and track visitors.',
-      impact: 'Your device can be recognized even without cookies.'
-    };
-  }
-  
-  return {
-    what: detection.name || 'Unknown Detection',
-    meaning: detection.description || 'A protection mechanism was detected on this page.',
-    impact: 'This may affect automated access or privacy.'
-  };
-}
+const CATEGORY_IMPACT = {
+  antibot: 'Automated visits may be challenged, slowed down or refused.',
+  captcha: 'Visitors may have to complete a challenge before they can continue.',
+  fingerprint: 'These details can help recognise a device, even without cookies.'
+};
 
 /**
  * Create a detection card element
  */
 function createDetectionCard(detection) {
   const card = document.createElement('div');
-  const category = getCategoryClass(detection.category);
+  const category = detection.type;
   card.className = `detection-card ${category}`;
   
   const confidence = detection.confidence || 0;
@@ -511,9 +319,6 @@ function createDetectionCard(detection) {
   const iconPath = detection.icon 
     ? `detectors/icons/${detection.icon}` 
     : 'assets/tealy-idle.svg';
-  
-  // Get user-friendly explanation
-  const explanation = getDetectionExplanation(detection);
   
   // Get top matches
   const matches = detection.matches || [];
@@ -527,7 +332,7 @@ function createDetectionCard(detection) {
     <div class="detection-header">
       <div class="detection-info">
         <div class="detection-icon">
-          <img src="${iconPath}" alt="${detection.name}" onerror="this.src='assets/tealy-idle.svg'">
+          <img src="${iconPath}" alt="">
         </div>
         <div>
           <div class="detection-name">${escapeHtml(detection.name || 'Unknown')}</div>
@@ -542,15 +347,11 @@ function createDetectionCard(detection) {
     <div class="detection-description">
       <div class="description-item">
         <span class="description-label">What is it?</span>
-        <span class="description-text">${escapeHtml(explanation.what)}</span>
-      </div>
-      <div class="description-item">
-        <span class="description-label">What does it mean?</span>
-        <span class="description-text">${escapeHtml(explanation.meaning)}</span>
+        <span class="description-text">${escapeHtml(detection.description)}</span>
       </div>
       <div class="description-item">
         <span class="description-label">Impact</span>
-        <span class="description-text">${escapeHtml(explanation.impact)}</span>
+        <span class="description-text">${CATEGORY_IMPACT[detection.type]}</span>
       </div>
     </div>
     
@@ -573,63 +374,18 @@ function createDetectionCard(detection) {
         ${displayMatches.map(m => `<span class="match-tag">${escapeHtml(m.type || 'match')}</span>`).join('')}
         ${moreCount > 0 ? `<span class="match-tag">+${moreCount} more</span>` : ''}
       </div>
-      <a href="${getScrappeyBypassUrl(detection)}" target="_blank" class="bypass-btn" title="Learn how to bypass with Scrappey">
+      ${detection.website ? `<a href="${escapeHtml(detection.website)}" target="_blank" rel="noopener" class="bypass-btn" title="Open the vendor's website">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
           <polyline points="15 3 21 3 21 9"></polyline>
           <line x1="10" y1="14" x2="21" y2="3"></line>
         </svg>
-        Bypass
-      </a>
+        About
+      </a>` : ''}
     </div>
   `;
   
   return card;
-}
-
-/**
- * Get category CSS class
- */
-function getCategoryClass(category) {
-  if (!category) return '';
-  const cat = category.toLowerCase();
-  if (cat.includes('anti') || cat.includes('bot')) return 'antibot';
-  if (cat.includes('captcha')) return 'captcha';
-  if (cat.includes('fingerprint')) return 'fingerprint';
-  return '';
-}
-
-/**
- * Get Scrappey bypass URL based on detection type
- */
-function getScrappeyBypassUrl(detection) {
-  const name = (detection.name || '').toLowerCase();
-  const id = (detection.id || '').toLowerCase();
-  
-  // Map detection types to Scrappey documentation pages
-  const bypassDocs = {
-    'cloudflare': 'https://docs.scrappey.com/docs/welcome',
-    'recaptcha': 'https://docs.scrappey.com/docs/welcome',
-    'hcaptcha': 'https://docs.scrappey.com/docs/welcome',
-    'datadome': 'https://docs.scrappey.com/docs/welcome',
-    'akamai': 'https://docs.scrappey.com/docs/welcome',
-    'perimeterx': 'https://docs.scrappey.com/docs/welcome',
-    'incapsula': 'https://docs.scrappey.com/docs/welcome',
-    'imperva': 'https://docs.scrappey.com/docs/welcome',
-    'kasada': 'https://docs.scrappey.com/docs/welcome',
-    'funcaptcha': 'https://docs.scrappey.com/docs/welcome',
-    'geetest': 'https://docs.scrappey.com/docs/welcome'
-  };
-  
-  // Find matching bypass doc
-  for (const [key, url] of Object.entries(bypassDocs)) {
-    if (name.includes(key) || id.includes(key)) {
-      return url;
-    }
-  }
-  
-  // Default to main docs
-  return 'https://docs.scrappey.com/docs/welcome';
 }
 
 /**
@@ -645,46 +401,17 @@ async function rescanPage() {
   setMascotState('scanning');
   updateStatus('Rescanning...');
   
-  try {
-    // Send rescan message to background
-    await chrome.runtime.sendMessage({
-      type: 'RUN_DETECTION',
-      tabId: currentTabId,
-      url: currentTabUrl,
-      force: true
-    });
-    
-    // Wait a moment then reload detections
-    setTimeout(async () => {
-      await loadDetections();
-      
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = `
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-          </svg>
-          <span>Rescan</span>
-        `;
-      }
-    }, 2000);
-    
-  } catch (error) {
-    console.error('[Scrappey] Rescan error:', error);
-    setMascotState('idle');
-    updateStatus('Scan failed');
-    
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-        </svg>
-        <span>Rescan</span>
-      `;
-    }
+  await loadDetections('RUN_DETECTION');
+  
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+      <span>Rescan</span>
+    `;
   }
 }
 
@@ -742,13 +469,13 @@ function generateReport() {
       lines.push(`- Category: ${d.category}`);
       lines.push(`- Confidence: ${d.confidence}%`);
       if (d.matches && d.matches.length > 0) {
-        lines.push(`- Matches: ${d.matches.map(m => m.type || m.description).join(', ')}`);
+        lines.push(`- Evidence: ${d.matches.map(m => `${m.type} ${m.rule}`).join(', ')}`);
       }
       lines.push('');
     });
     
     lines.push('---');
-    lines.push('Bypass these protections with Scrappey: https://scrappey.com');
+    lines.push('Made with Scrappey Bot Detector: https://scrappey.com');
   }
   
   return lines.join('\n');
@@ -771,7 +498,6 @@ async function loadSettings() {
   try {
     const result = await chrome.storage.local.get([
       'scrappey_enabled',
-      'scrappey_cache_duration',
       'scrappey_show_fingerprinting',
       'scrappey_auto_scan',
       'scrappey_api_key'
@@ -781,14 +507,6 @@ async function loadSettings() {
     const enableToggle = document.getElementById('enableToggle');
     if (enableToggle) {
       enableToggle.checked = result.scrappey_enabled !== false;
-    }
-    
-    const cacheDuration = document.getElementById('cacheDuration');
-    const cacheValue = document.getElementById('cacheDurationValue');
-    if (cacheDuration && cacheValue) {
-      const duration = result.scrappey_cache_duration || 12;
-      cacheDuration.value = duration;
-      cacheValue.textContent = `${duration}h`;
     }
     
     const showFingerprinting = document.getElementById('showFingerprinting');
@@ -815,18 +533,11 @@ async function saveSettings() {
   try {
     await chrome.storage.local.set({
       scrappey_show_fingerprinting: document.getElementById('showFingerprinting')?.checked ?? true,
-      scrappey_auto_scan: document.getElementById('autoScan')?.checked ?? true,
-      scrappey_cache_duration: parseInt(document.getElementById('cacheDuration')?.value || '12')
+      scrappey_auto_scan: document.getElementById('autoScan')?.checked ?? true
     });
   } catch (error) {
     console.error('[Scrappey] Error saving settings:', error);
   }
-}
-
-function handleCacheDurationChange(e) {
-  const value = e.target.value;
-  document.getElementById('cacheDurationValue').textContent = `${value}h`;
-  saveSettings();
 }
 
 async function handleToggleChange(e) {
@@ -835,66 +546,10 @@ async function handleToggleChange(e) {
   try {
     await chrome.storage.local.set({ scrappey_enabled: enabled });
     
-    // Notify background script
-    await chrome.runtime.sendMessage({
-      type: 'TOGGLE_EXTENSION',
-      enabled: enabled
-    });
-    
-    if (enabled) {
-      setMascotState('idle');
-      updateStatus('Ready to scan');
-    } else {
-      setMascotState('idle');
-      updateStatus('Disabled');
-    }
+    // Pages loaded while it was off have to be scanned now.
+    await loadDetections(enabled ? 'RUN_DETECTION' : 'GET_DETECTIONS');
   } catch (error) {
     console.error('[Scrappey] Error toggling extension:', error);
-  }
-}
-
-async function clearCache() {
-  const btn = document.getElementById('clearCacheBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Clearing...';
-  }
-  
-  try {
-    await chrome.runtime.sendMessage({ type: 'CLEAR_CACHE' });
-    
-    // Reset UI
-    currentDetections = [];
-    renderDetections([]);
-    updateStats([]);
-    setMascotState('idle');
-    updateStatus('Cache cleared');
-    
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-        Cleared!
-      `;
-      
-      setTimeout(() => {
-        btn.innerHTML = `
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          </svg>
-          Clear Cache
-        `;
-      }, 2000);
-    }
-  } catch (error) {
-    console.error('[Scrappey] Error clearing cache:', error);
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = 'Clear Cache';
-    }
   }
 }
 
@@ -1007,17 +662,11 @@ function showApiStatus(message, type) {
  * Utility Functions
  */
 function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(text).replace(/[&<>"']/g, c => entities[c]);
 }
 
-// Listen for messages from background script
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === 'DETECTION_UPDATE') {
-    // Reload detections when background reports updates
-    loadDetections();
-  }
-  return true;
+// The background found something new on this tab
+chrome.runtime.onMessage.addListener(message => {
+  if (message.type === 'DETECTION_UPDATE' && message.tabId === currentTabId) loadDetections();
 });
-

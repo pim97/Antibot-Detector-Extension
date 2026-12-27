@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "id": "smartcaptcha",
+    "label": "Yandex SmartCaptcha",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "Yandex Cloud",
+    "vendorUrl": "https://yandex.cloud/en/services/smartcaptcha",
+    "icon": "vendor-default.png",
+    "color": "#FC3F1D",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "CAPTCHA of Yandex Cloud.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "smartcaptcha.yandexcloud.net",
+        "score": 100,
+        "note": "SmartCaptcha script"
+      },
+      {
+        "match": "smartcaptcha.cloud.yandex.ru",
+        "score": 100,
+        "note": "SmartCaptcha script"
+      }
+    ],
+    "globals": [
+      {
+        "match": "smartCaptcha",
+        "score": 90,
+        "note": "SmartCaptcha object"
+      }
+    ],
+    "dom": [
+      {
+        "match": ".smart-captcha",
+        "score": 95,
+        "note": "SmartCaptcha container"
+      }
+    ]
+  }
+}

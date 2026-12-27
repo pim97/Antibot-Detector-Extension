@@ -1,0 +1,25 @@
+{
+  "detector": {
+    "id": "altcha",
+    "label": "ALTCHA",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "ALTCHA",
+    "vendorUrl": "https://altcha.org",
+    "icon": "vendor-default.png",
+    "color": "#1D4ED8",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Open source proof-of-work CAPTCHA.",
+  "patterns": {
+    "dom": [
+      {
+        "match": "altcha-widget",
+        "score": 100,
+        "note": "ALTCHA widget"
+      }
+    ]
+  }
+}

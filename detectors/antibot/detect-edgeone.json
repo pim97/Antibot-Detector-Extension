@@ -1,0 +1,30 @@
+{
+  "detector": {
+    "id": "edgeone",
+    "label": "Tencent EdgeOne",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Tencent Cloud",
+    "vendorUrl": "https://edgeone.ai",
+    "icon": "vendor-default.png",
+    "color": "#006EFF",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Bot management at the EdgeOne edge.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "EO_Bot_Ssid",
+        "score": 100,
+        "note": "EdgeOne bot cookie"
+      },
+      {
+        "match": "__tst_status",
+        "score": 90,
+        "note": "EdgeOne challenge cookie"
+      }
+    ]
+  }
+}

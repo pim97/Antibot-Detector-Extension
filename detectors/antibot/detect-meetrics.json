@@ -7,20 +7,24 @@
   },
   "meta": {
     "vendor": "Meetrics (DoubleVerify)",
-    "vendorUrl": "https://www.meetrics.com",
+    "vendorUrl": "https://www.doubleverify.com",
     "icon": "vendor-default.png",
     "color": "#00C389",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Ad verification and viewability measurement with bot detection.",
+  "info": "Ad measurement that filters bot traffic.",
   "patterns": {
-    "urls": [
-      { "match": "meetrics.net", "score": 100, "note": "Meetrics domain" },
-      { "match": "de.ioam.de", "score": 90, "note": "IOAM tracking" }
-    ],
-    "content": [
-      { "match": "meetrics", "score": 90, "note": "Meetrics reference" }
+    "hosts": [
+      {
+        "match": "meetrics.net",
+        "score": 100,
+        "note": "Meetrics host"
+      },
+      {
+        "match": "mxcdn.net",
+        "score": 90,
+        "note": "Meetrics script host"
+      }
     ]
   }
 }

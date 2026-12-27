@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "id": "sift",
+    "label": "Sift",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Sift",
+    "vendorUrl": "https://sift.com",
+    "icon": "vendor-default.png",
+    "color": "#0D9488",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Fraud and account abuse checks.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "cdn.sift.com",
+        "score": 100,
+        "note": "Sift script"
+      },
+      {
+        "match": "cdn.siftscience.com",
+        "score": 100,
+        "note": "Sift script"
+      },
+      {
+        "match": "hexagon-analytics.com",
+        "score": 90,
+        "note": "Sift collector"
+      }
+    ]
+  }
+}

@@ -1,42 +1,116 @@
 {
   "detector": {
     "id": "perimeterx",
-    "label": "PerimeterX (HUMAN)",
+    "label": "HUMAN (PerimeterX)",
     "active": true,
     "type": "antibot"
   },
   "meta": {
-    "vendor": "HUMAN Security (formerly PerimeterX)",
+    "vendor": "HUMAN Security",
     "vendorUrl": "https://www.humansecurity.com",
     "icon": "vendor-perimeterx.png",
     "color": "#6366F1",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Behavioral biometrics and device fingerprinting for bot detection.",
+  "info": "Behaviour and device checks, with a press-and-hold challenge.",
   "patterns": {
     "cookies": [
-      { "match": "_px3", "score": 100, "note": "PerimeterX v3 cookie" },
-      { "match": "_px2", "score": 95, "note": "PerimeterX v2 cookie" },
-      { "match": "_pxvid", "score": 90, "note": "Visitor ID cookie" },
-      { "match": "_pxhd", "score": 85, "note": "Header data cookie" }
+      {
+        "match": "_px",
+        "score": 95,
+        "note": "Risk cookie"
+      },
+      {
+        "match": "_px2",
+        "score": 100,
+        "note": "Risk cookie v2"
+      },
+      {
+        "match": "_px3",
+        "score": 100,
+        "note": "Risk cookie v3"
+      },
+      {
+        "match": "_pxhd",
+        "score": 100,
+        "note": "Enforcer cookie"
+      },
+      {
+        "match": "_pxvid",
+        "score": 100,
+        "note": "Visitor ID cookie"
+      },
+      {
+        "match": "_pxde",
+        "score": 95,
+        "note": "Sensor cookie"
+      },
+      {
+        "match": "pxcts",
+        "score": 95,
+        "note": "Session cookie"
+      }
+    ],
+    "hosts": [
+      {
+        "match": "perimeterx.net",
+        "score": 100,
+        "note": "Sensor host"
+      },
+      {
+        "match": "px-cdn.net",
+        "score": 100,
+        "note": "Sensor and challenge host"
+      },
+      {
+        "match": "px-cloud.net",
+        "score": 100,
+        "note": "Sensor and challenge host"
+      },
+      {
+        "match": "px-client.net",
+        "score": 100,
+        "note": "Sensor host"
+      }
     ],
     "urls": [
-      { "match": "captcha.px-cdn.net", "score": 100, "note": "CAPTCHA CDN" },
-      { "match": "client.perimeterx.net", "score": 95, "note": "Client endpoint" },
-      { "match": "collector.px-cdn.net", "score": 90, "note": "Data collector" }
-    ],
-    "content": [
-      { "match": "PXu6b0qd2S", "score": 95, "note": "PerimeterX app ID pattern" },
-      { "match": "_pxAppId", "score": 90, "note": "App ID variable" }
+      {
+        "match": "/[a-z0-9]{8}/(init\\.js|xhr/api/v\\d+/collector)$",
+        "score": 90,
+        "note": "Sensor served from the site itself",
+        "regex": true
+      }
     ],
     "globals": [
-      { "match": "_pxUuid", "score": 100, "note": "Session UUID" },
-      { "match": "_pxVid", "score": 95, "note": "Visitor ID" },
-      { "match": "PX", "score": 85, "note": "PX namespace" }
+      {
+        "match": "_pxAppId",
+        "score": 100,
+        "note": "App ID"
+      },
+      {
+        "match": "_pxUuid",
+        "score": 95,
+        "note": "Request ID"
+      },
+      {
+        "match": "_pxVid",
+        "score": 95,
+        "note": "Visitor ID"
+      }
+    ],
+    "content": [
+      {
+        "match": "_pxAppId",
+        "score": 95,
+        "note": "App ID in page code"
+      }
     ],
     "dom": [
-      { "match": "#px-captcha", "score": 100, "note": "CAPTCHA container" }
+      {
+        "match": "#px-captcha",
+        "score": 100,
+        "note": "Press-and-hold challenge"
+      }
     ]
   }
 }

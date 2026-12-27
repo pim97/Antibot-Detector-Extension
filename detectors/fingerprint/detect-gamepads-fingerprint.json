@@ -1,21 +1,23 @@
 {
   "detector": {
     "id": "gamepads-fingerprint",
-    "label": "Gamepad API Fingerprinting",
+    "label": "Gamepad Access",
     "active": true,
     "type": "fingerprint"
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API",
     "icon": "vendor-default.png",
-    "color": "#F97316",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Detects connected game controllers and their properties for device identification.",
+  "info": "Lists connected game controllers.",
   "patterns": {
     "jsHooks": [
-      { "target": "Navigator.prototype.getGamepads", "score": 100, "note": "Gets connected gamepad devices" }
+      {
+        "target": "Navigator.getGamepads",
+        "score": 80,
+        "note": "Lists game controllers"
+      }
     ]
   }
 }

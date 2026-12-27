@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "id": "seon",
+    "label": "SEON",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "SEON",
+    "vendorUrl": "https://seon.io",
+    "icon": "vendor-default.png",
+    "color": "#16A34A",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Device intelligence and fraud checks.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "cdn.seon.io",
+        "score": 100,
+        "note": "SEON script"
+      },
+      {
+        "match": "seondf.com",
+        "score": 100,
+        "note": "SEON collector"
+      },
+      {
+        "match": "seonintelligence.com",
+        "score": 100,
+        "note": "SEON collector"
+      }
+    ]
+  }
+}

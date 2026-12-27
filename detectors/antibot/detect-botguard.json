@@ -10,20 +10,29 @@
     "vendorUrl": "https://www.google.com",
     "icon": "vendor-default.png",
     "color": "#4285F4",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Google's internal bot detection used across Google services.",
+  "info": "Bot detection Google runs on its own services.",
   "patterns": {
     "urls": [
-      { "match": "botguard", "score": 100, "note": "BotGuard script" },
-      { "match": "/bg/", "score": 75, "note": "BotGuard path" }
-    ],
-    "content": [
-      { "match": "botguard", "score": 95, "note": "BotGuard reference" }
+      {
+        "match": "^https://www\\.google\\.com/js/(bg|th)/",
+        "score": 100,
+        "note": "BotGuard program",
+        "regex": true
+      },
+      {
+        "match": "waa.v1.Waa/",
+        "score": 95,
+        "note": "Web attestation API"
+      }
     ],
     "globals": [
-      { "match": "botguard", "score": 100, "note": "BotGuard object" }
+      {
+        "match": "botguard",
+        "score": 100,
+        "note": "BotGuard object"
+      }
     ]
   }
 }

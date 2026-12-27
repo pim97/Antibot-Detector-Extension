@@ -10,25 +10,47 @@
     "vendorUrl": "https://www.kasada.io",
     "icon": "vendor-default.png",
     "color": "#FF6B35",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Polyform protection using cryptographic proof-of-work challenges.",
+  "info": "Client checks and proof of work, served from the site itself.",
   "patterns": {
     "cookies": [
-      { "match": "x-kpsdk-ct", "score": 100, "note": "Kasada token cookie" },
-      { "match": "x-kpsdk-cd", "score": 95, "note": "Kasada data cookie" }
+      {
+        "match": "KP_UIDz",
+        "score": 100,
+        "note": "Kasada token cookie",
+        "prefix": true
+      }
+    ],
+    "headers": [
+      {
+        "match": "x-kpsdk-",
+        "score": 100,
+        "note": "Kasada header",
+        "prefix": true
+      }
     ],
     "urls": [
-      { "match": "/149e9513-01fa-4fb0-aad4-566afd725d1b/", "score": 95, "note": "Kasada challenge path" },
-      { "match": "ct.kasadapolyform.io", "score": 100, "note": "Kasada cloud endpoint" }
-    ],
-    "content": [
-      { "match": "KPSDK", "score": 100, "note": "Kasada SDK reference" },
-      { "match": "kasada", "score": 85, "note": "Brand in content" }
+      {
+        "match": "/149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3/",
+        "score": 100,
+        "note": "Kasada script path"
+      }
     ],
     "globals": [
-      { "match": "KPSDK", "score": 100, "note": "Kasada SDK object" }
+      {
+        "match": "KPSDK",
+        "score": 100,
+        "note": "Kasada SDK object"
+      }
+    ],
+    "content": [
+      {
+        "match": "KPSDK",
+        "score": 95,
+        "note": "Kasada SDK in page code",
+        "caseSensitive": true
+      }
     ]
   }
 }

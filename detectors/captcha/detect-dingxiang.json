@@ -1,0 +1,25 @@
+{
+  "detector": {
+    "id": "dingxiang",
+    "label": "Dingxiang",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "Dingxiang",
+    "vendorUrl": "https://www.dingxiang-inc.com",
+    "icon": "vendor-default.png",
+    "color": "#0D9488",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Slider CAPTCHA used mostly on Chinese sites.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "cdn.dingxiang-inc.com",
+        "score": 100,
+        "note": "Dingxiang script"
+      }
+    ]
+  }
+}

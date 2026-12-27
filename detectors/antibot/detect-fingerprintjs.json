@@ -1,0 +1,54 @@
+{
+  "detector": {
+    "id": "fingerprintjs",
+    "label": "Fingerprint",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "FingerprintJS, Inc.",
+    "vendorUrl": "https://fingerprint.com",
+    "icon": "vendor-default.png",
+    "color": "#F04438",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Visitor identification and bot detection service.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "fpjs.io",
+        "score": 100,
+        "note": "Fingerprint API"
+      },
+      {
+        "match": "fpcdn.io",
+        "score": 100,
+        "note": "Fingerprint script host"
+      },
+      {
+        "match": "fpjscdn.net",
+        "score": 100,
+        "note": "Fingerprint script host"
+      }
+    ],
+    "cookies": [
+      {
+        "match": "_iidt",
+        "score": 85,
+        "note": "Fingerprint cookie"
+      },
+      {
+        "match": "_vid_t",
+        "score": 85,
+        "note": "Fingerprint cookie"
+      }
+    ],
+    "globals": [
+      {
+        "match": "FingerprintJS",
+        "score": 85,
+        "note": "Fingerprint library"
+      }
+    ]
+  }
+}

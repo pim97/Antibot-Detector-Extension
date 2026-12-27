@@ -1,0 +1,41 @@
+{
+  "detector": {
+    "id": "ddosguard",
+    "label": "DDoS-Guard",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "DDoS-Guard",
+    "vendorUrl": "https://ddos-guard.net",
+    "icon": "vendor-default.png",
+    "color": "#1D4ED8",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "DDoS protection with browser checks.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "^__ddg(id|mark)?\\d*_?$",
+        "score": 95,
+        "note": "DDoS-Guard cookie",
+        "regex": true
+      }
+    ],
+    "headers": [
+      {
+        "match": "server",
+        "score": 90,
+        "note": "DDoS-Guard server",
+        "value": "ddos-guard"
+      }
+    ],
+    "urls": [
+      {
+        "match": "/.well-known/ddos-guard/",
+        "score": 100,
+        "note": "DDoS-Guard check script"
+      }
+    ]
+  }
+}

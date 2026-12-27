@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "id": "iovation",
+    "label": "TruValidate (iovation)",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "TransUnion",
+    "vendorUrl": "https://www.transunion.com/solution/truvalidate",
+    "icon": "vendor-default.png",
+    "color": "#0284C7",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Device reputation checks.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "iesnare.com",
+        "score": 100,
+        "note": "iovation script host"
+      }
+    ],
+    "globals": [
+      {
+        "match": "IGLOO",
+        "score": 85,
+        "note": "iovation object"
+      }
+    ]
+  }
+}

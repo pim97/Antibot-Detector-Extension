@@ -1,22 +1,24 @@
 {
   "detector": {
     "id": "timezone-fingerprint",
-    "label": "Timezone Fingerprinting",
+    "label": "Timezone Fingerprint",
     "active": true,
     "type": "fingerprint"
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat",
     "icon": "vendor-default.png",
-    "color": "#06B6D4",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Detects user timezone and locale settings for geographic identification.",
+  "info": "Compares time zone offsets across dates.",
   "patterns": {
     "jsHooks": [
-      { "target": "Date.prototype.getTimezoneOffset", "score": 90, "note": "Gets timezone offset" },
-      { "target": "Intl.DateTimeFormat", "score": 85, "note": "Internationalization API" }
+      {
+        "target": "Date.getTimezoneOffset",
+        "score": 55,
+        "note": "Reads the time zone offset many times",
+        "min": 50
+      }
     ]
   }
 }

@@ -1,0 +1,45 @@
+{
+  "detector": {
+    "id": "turnstile",
+    "label": "Cloudflare Turnstile",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "Cloudflare, Inc.",
+    "vendorUrl": "https://www.cloudflare.com/application-services/products/turnstile/",
+    "icon": "vendor-cloudflare.png",
+    "color": "#F6821F",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "CAPTCHA alternative that usually runs without a puzzle.",
+  "patterns": {
+    "urls": [
+      {
+        "match": "^https://challenges\\.cloudflare\\.com/turnstile/",
+        "score": 100,
+        "note": "Turnstile script",
+        "regex": true
+      }
+    ],
+    "globals": [
+      {
+        "match": "turnstile",
+        "score": 85,
+        "note": "Turnstile object"
+      }
+    ],
+    "dom": [
+      {
+        "match": ".cf-turnstile",
+        "score": 95,
+        "note": "Turnstile container"
+      },
+      {
+        "match": "[name=\"cf-turnstile-response\"]",
+        "score": 100,
+        "note": "Turnstile response field"
+      }
+    ]
+  }
+}

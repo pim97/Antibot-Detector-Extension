@@ -1,0 +1,42 @@
+{
+  "detector": {
+    "id": "riskified",
+    "label": "Riskified",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Riskified",
+    "vendorUrl": "https://www.riskified.com",
+    "icon": "vendor-default.png",
+    "color": "#4338CA",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Fraud checks for online shops.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "beacon.riskified.com",
+        "score": 100,
+        "note": "Riskified script"
+      },
+      {
+        "match": "c.riskified.com",
+        "score": 100,
+        "note": "Riskified collector"
+      },
+      {
+        "match": "img.riskified.com",
+        "score": 95,
+        "note": "Riskified collector"
+      }
+    ],
+    "globals": [
+      {
+        "match": "RISKX",
+        "score": 95,
+        "note": "Riskified object"
+      }
+    ]
+  }
+}

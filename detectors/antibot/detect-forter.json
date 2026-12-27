@@ -1,0 +1,38 @@
+{
+  "detector": {
+    "id": "forter",
+    "label": "Forter",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Forter",
+    "vendorUrl": "https://www.forter.com",
+    "icon": "vendor-default.png",
+    "color": "#0369A1",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Fraud and abuse checks for online shops.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "forterToken",
+        "score": 100,
+        "note": "Forter token"
+      },
+      {
+        "match": "forter",
+        "score": 85,
+        "note": "Forter cookie"
+      }
+    ],
+    "urls": [
+      {
+        "match": "^https://cdn\\w*\\.forter\\.com/",
+        "score": 100,
+        "note": "Forter script",
+        "regex": true
+      }
+    ]
+  }
+}

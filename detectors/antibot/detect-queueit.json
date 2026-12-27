@@ -1,0 +1,40 @@
+{
+  "detector": {
+    "id": "queueit",
+    "label": "Queue-it",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Queue-it",
+    "vendorUrl": "https://queue-it.com",
+    "icon": "vendor-default.png",
+    "color": "#E11D48",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Virtual waiting room with bot checks.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "QueueITAccepted",
+        "score": 100,
+        "note": "Queue pass cookie",
+        "prefix": true
+      }
+    ],
+    "hosts": [
+      {
+        "match": "queue-it.net",
+        "score": 100,
+        "note": "Queue-it host"
+      }
+    ],
+    "globals": [
+      {
+        "match": "QueueIt",
+        "score": 95,
+        "note": "Queue-it client"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "id": "prosopo",
+    "label": "Prosopo Procaptcha",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "Prosopo",
+    "vendorUrl": "https://prosopo.io",
+    "icon": "vendor-default.png",
+    "color": "#7C3AED",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Privacy-focused CAPTCHA, a drop-in for other services.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "js.prosopo.io",
+        "score": 100,
+        "note": "Procaptcha script"
+      }
+    ],
+    "dom": [
+      {
+        "match": ".procaptcha",
+        "score": 95,
+        "note": "Procaptcha container"
+      }
+    ]
+  }
+}

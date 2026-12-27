@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "id": "mtcaptcha",
+    "label": "MTCaptcha",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "MTCaptcha",
+    "vendorUrl": "https://www.mtcaptcha.com",
+    "icon": "vendor-default.png",
+    "color": "#0891B2",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Text CAPTCHA with an invisible mode.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "service.mtcaptcha.com",
+        "score": 100,
+        "note": "MTCaptcha script"
+      },
+      {
+        "match": "service2.mtcaptcha.com",
+        "score": 100,
+        "note": "MTCaptcha script"
+      }
+    ],
+    "globals": [
+      {
+        "match": "mtcaptchaConfig",
+        "score": 95,
+        "note": "MTCaptcha configuration"
+      }
+    ],
+    "dom": [
+      {
+        "match": ".mtcaptcha",
+        "score": 90,
+        "note": "MTCaptcha container"
+      }
+    ]
+  }
+}

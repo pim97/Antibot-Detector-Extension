@@ -1,33 +1,41 @@
 {
   "detector": {
     "id": "shapesecurity",
-    "label": "Shape Security",
+    "label": "F5 Bot Defense (Shape)",
     "active": true,
     "type": "antibot"
   },
   "meta": {
-    "vendor": "Shape Security (F5)",
-    "vendorUrl": "https://www.f5.com/products/security/shape-security",
+    "vendor": "F5",
+    "vendorUrl": "https://www.f5.com/products/distributed-cloud-services/bot-defense",
     "icon": "vendor-shapesecurity.png",
     "color": "#5C2D91",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Enterprise bot protection with JavaScript instrumentation and behavioral analysis.",
+  "info": "Bot defense that runs a customised JavaScript virtual machine.",
   "patterns": {
     "cookies": [
-      { "match": "_imp_apg_r_", "score": 100, "note": "Shape impression cookie" },
-      { "match": "_imp_di_pc_", "score": 95, "note": "Device ID cookie" }
+      {
+        "match": "_imp_apg_r_",
+        "score": 100,
+        "note": "Shape cookie",
+        "prefix": true
+      },
+      {
+        "match": "_imp_di_pc_",
+        "score": 100,
+        "note": "Shape device cookie",
+        "prefix": true
+      }
     ],
-    "content": [
-      { "match": "shape.min.js", "score": 100, "note": "Shape client script" },
-      { "match": "__shapeRender", "score": 95, "note": "Shape render function" }
-    ],
-    "globals": [
-      { "match": "__fp", "score": 95, "note": "Fingerprint object" }
-    ],
-    "headers": [
-      { "match": "X-Shape-", "score": 90, "note": "Shape header prefix" }
+    "urls": [
+      {
+        "match": "[?&]seed=[\\w-]{16,}.*&[\\w-]+--z=q",
+        "score": 100,
+        "note": "Seeded Shape script",
+        "regex": true,
+        "query": true
+      }
     ]
   }
 }

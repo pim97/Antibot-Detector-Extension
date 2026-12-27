@@ -1,25 +1,33 @@
 {
   "detector": {
     "id": "audio-fingerprint",
-    "label": "Audio Fingerprinting",
+    "label": "Audio Fingerprint",
     "active": true,
     "type": "fingerprint"
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://webaudio.github.io/web-audio-api/",
     "icon": "vendor-default.png",
-    "color": "#7C3AED",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Uses Web Audio API to generate unique audio fingerprints based on device audio processing differences.",
+  "info": "Renders a silent sound to tell devices apart.",
   "patterns": {
     "jsHooks": [
-      { "target": "AudioBuffer.prototype.getChannelData", "score": 95, "note": "Reads audio channel data for fingerprinting" },
-      { "target": "AnalyserNode.prototype.getFloatFrequencyData", "score": 90, "note": "Analyzes audio frequency data" },
-      { "target": "BaseAudioContext.prototype.createOscillator", "score": 85, "note": "Creates audio oscillator for signal generation" },
-      { "target": "OfflineAudioContext.prototype.startRendering", "score": 90, "note": "Renders audio offline for analysis" },
-      { "target": "AudioContext.prototype.createAnalyser", "score": 85, "note": "Creates analyser node" }
+      {
+        "target": "OfflineAudioContext.startRendering",
+        "score": 95,
+        "note": "Renders audio offline"
+      },
+      {
+        "target": "AudioBuffer.getChannelData",
+        "score": 60,
+        "note": "Reads rendered audio"
+      },
+      {
+        "target": "AnalyserNode.getFloatFrequencyData",
+        "score": 75,
+        "note": "Reads audio frequencies"
+      }
     ]
   }
 }

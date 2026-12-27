@@ -1,0 +1,14 @@
+{
+  "name": "antibot-detector-extension",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "live": "node scripts/live-check.js",
+    "build": "node scripts/build.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

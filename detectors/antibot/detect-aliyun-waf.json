@@ -1,0 +1,42 @@
+{
+  "detector": {
+    "id": "aliyun-waf",
+    "label": "Alibaba Cloud WAF",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Alibaba Cloud",
+    "vendorUrl": "https://www.alibabacloud.com/product/waf",
+    "icon": "vendor-default.png",
+    "color": "#FF6A00",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Web application firewall with JavaScript and slider checks.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "acw_sc__v2",
+        "score": 100,
+        "note": "JavaScript challenge cookie"
+      },
+      {
+        "match": "acw_sc__v3",
+        "score": 100,
+        "note": "Slider challenge cookie"
+      },
+      {
+        "match": "acw_tc",
+        "score": 60,
+        "note": "WAF or load balancer cookie"
+      }
+    ],
+    "content": [
+      {
+        "match": "acw_sc__v2",
+        "score": 95,
+        "note": "JavaScript challenge code"
+      }
+    ]
+  }
+}

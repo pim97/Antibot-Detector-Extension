@@ -170,16 +170,6 @@
       <div class="settings-content">
         <div class="setting-group">
           <div class="setting-info">
-            <span class="setting-label">Cache Duration</span>
-            <span class="setting-desc">How long to cache detection results</span>
-          </div>
-          <div class="setting-control">
-            <input type="range" id="cacheDuration" min="1" max="24" value="12" class="range-input">
-            <span class="range-value" id="cacheDurationValue">12h</span>
-          </div>
-        </div>
-        <div class="setting-group">
-          <div class="setting-info">
             <span class="setting-label">Show Fingerprinting</span>
             <span class="setting-desc">Detect browser fingerprinting APIs</span>
           </div>
@@ -234,30 +224,14 @@
           </a>
         </div>
 
-        <div class="setting-actions">
-          <button class="setting-btn danger" id="clearCacheBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
-            Clear Cache
-          </button>
-        </div>
       </div>
       <div class="settings-footer">
-        <span class="version">v1.0.0</span>
+        <span class="version" id="version"></span>
         <a href="https://scrappey.com" target="_blank" class="scrappey-link">scrappey.com</a>
       </div>
     </aside>
   </div>
 
-  <!-- Scripts -->
-  <script src="modules/trace-logger.js"></script>
-  <script src="utils/debug.js"></script>
-  <script src="utils/utils.js"></script>
-  <script src="modules/cache-handler.js"></script>
-  <script src="modules/rule-loader.js"></script>
-  <script src="modules/score-calculator.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

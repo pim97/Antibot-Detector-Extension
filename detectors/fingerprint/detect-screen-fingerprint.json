@@ -1,26 +1,59 @@
 {
   "detector": {
     "id": "screen-fingerprint",
-    "label": "Screen Fingerprinting",
+    "label": "Screen Fingerprint",
     "active": true,
-    "type": "fingerprint"
+    "type": "fingerprint",
+    "minMatches": 5
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/Screen",
     "icon": "vendor-default.png",
-    "color": "#3B82F6",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Collects screen resolution, color depth, and display properties for device identification.",
+  "info": "Reads many screen details at once.",
   "patterns": {
     "jsHooks": [
-      { "target": "Screen.prototype.width", "score": 90, "note": "Screen width" },
-      { "target": "Screen.prototype.height", "score": 90, "note": "Screen height" },
-      { "target": "Screen.prototype.colorDepth", "score": 85, "note": "Color depth" },
-      { "target": "Screen.prototype.pixelDepth", "score": 85, "note": "Pixel depth" },
-      { "target": "Screen.prototype.availWidth", "score": 80, "note": "Available width" },
-      { "target": "Screen.prototype.availHeight", "score": 80, "note": "Available height" }
+      {
+        "target": "Screen.width",
+        "score": 60,
+        "note": "Reads screen.width"
+      },
+      {
+        "target": "Screen.height",
+        "score": 60,
+        "note": "Reads screen.height"
+      },
+      {
+        "target": "Screen.colorDepth",
+        "score": 60,
+        "note": "Reads screen.colorDepth"
+      },
+      {
+        "target": "Screen.pixelDepth",
+        "score": 60,
+        "note": "Reads screen.pixelDepth"
+      },
+      {
+        "target": "Screen.availWidth",
+        "score": 60,
+        "note": "Reads screen.availWidth"
+      },
+      {
+        "target": "Screen.availHeight",
+        "score": 60,
+        "note": "Reads screen.availHeight"
+      },
+      {
+        "target": "Screen.availLeft",
+        "score": 60,
+        "note": "Reads screen.availLeft"
+      },
+      {
+        "target": "Screen.availTop",
+        "score": 60,
+        "note": "Reads screen.availTop"
+      }
     ]
   }
 }

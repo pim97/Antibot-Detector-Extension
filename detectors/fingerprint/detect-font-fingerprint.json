@@ -1,23 +1,30 @@
 {
   "detector": {
     "id": "font-fingerprint",
-    "label": "Font Fingerprinting",
+    "label": "Font Fingerprint",
     "active": true,
     "type": "fingerprint"
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/FontFace",
     "icon": "vendor-default.png",
     "color": "#8B5CF6",
-    "updatedAt": "2025-01-03"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Detects installed system fonts by measuring text rendering dimensions.",
+  "info": "Finds out which fonts are installed.",
   "patterns": {
     "jsHooks": [
-      { "target": "FontFaceSet.prototype.check", "score": 95, "note": "Checks if font is available" },
-      { "target": "CanvasRenderingContext2D.prototype.measureText", "score": 90, "note": "Measures text to detect fonts" },
-      { "target": "document.fonts.check", "score": 95, "note": "Font availability check" }
+      {
+        "target": "CanvasRenderingContext2D.measureText:fonts",
+        "score": 90,
+        "note": "Measures text in many fonts",
+        "min": 20
+      },
+      {
+        "target": "FontFaceSet.check",
+        "score": 75,
+        "note": "Checks many fonts",
+        "min": 20
+      }
     ]
   }
 }

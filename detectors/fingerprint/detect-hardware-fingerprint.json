@@ -1,23 +1,34 @@
 {
   "detector": {
     "id": "hardware-fingerprint",
-    "label": "Hardware Fingerprinting",
+    "label": "Hardware Fingerprint",
     "active": true,
-    "type": "fingerprint"
+    "type": "fingerprint",
+    "minMatches": 2
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator",
     "icon": "vendor-default.png",
-    "color": "#6366F1",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Collects hardware information including CPU cores, memory, and device capabilities.",
+  "info": "Reads processor, memory and touch details.",
   "patterns": {
     "jsHooks": [
-      { "target": "Navigator.prototype.hardwareConcurrency", "score": 90, "note": "Gets CPU core count" },
-      { "target": "Navigator.prototype.deviceMemory", "score": 95, "note": "Gets device RAM amount" },
-      { "target": "Navigator.prototype.maxTouchPoints", "score": 85, "note": "Gets max touch points" }
+      {
+        "target": "Navigator.hardwareConcurrency",
+        "score": 70,
+        "note": "Reads navigator.hardwareConcurrency"
+      },
+      {
+        "target": "Navigator.deviceMemory",
+        "score": 70,
+        "note": "Reads navigator.deviceMemory"
+      },
+      {
+        "target": "Navigator.maxTouchPoints",
+        "score": 70,
+        "note": "Reads navigator.maxTouchPoints"
+      }
     ]
   }
 }

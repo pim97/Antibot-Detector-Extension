@@ -10,21 +10,55 @@
     "vendorUrl": "https://aws.amazon.com/waf/",
     "icon": "vendor-aws.png",
     "color": "#FF9900",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "AWS Web Application Firewall with bot control managed rules.",
+  "info": "Web application firewall with bot control, challenges and a CAPTCHA.",
   "patterns": {
     "cookies": [
-      { "match": "aws-waf-token", "score": 100, "note": "WAF token cookie" },
-      { "match": "awswaf", "score": 95, "note": "AWS WAF cookie" }
+      {
+        "match": "aws-waf-token",
+        "score": 100,
+        "note": "WAF token cookie"
+      }
+    ],
+    "headers": [
+      {
+        "match": "x-amzn-waf-action",
+        "score": 100,
+        "note": "WAF answered with a challenge or CAPTCHA"
+      }
+    ],
+    "hosts": [
+      {
+        "match": "awswaf.com",
+        "score": 100,
+        "note": "AWS WAF script host"
+      }
     ],
     "urls": [
-      { "match": "challenge.aws.a]mazon.com", "score": 100, "note": "Challenge domain" }
+      {
+        "match": "/__challenge_\\w+/.*/(challenge\\.js|mp_verify)$",
+        "score": 100,
+        "note": "AWS WAF script served from the site itself",
+        "regex": true
+      }
     ],
-    "content": [
-      { "match": "awswaf", "score": 90, "note": "AWS WAF reference" },
-      { "match": "aws-waf-challenge", "score": 100, "note": "Challenge element" }
+    "globals": [
+      {
+        "match": "AwsWafIntegration",
+        "score": 100,
+        "note": "WAF client library"
+      },
+      {
+        "match": "AwsWafCaptcha",
+        "score": 100,
+        "note": "WAF CAPTCHA library"
+      },
+      {
+        "match": "gokuProps",
+        "score": 100,
+        "note": "WAF challenge properties"
+      }
     ]
   }
 }

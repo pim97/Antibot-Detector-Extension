@@ -10,18 +10,37 @@
     "vendorUrl": "https://risk.lexisnexis.com/products/threatmetrix",
     "icon": "vendor-default.png",
     "color": "#1A1F71",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Digital identity verification and fraud prevention platform.",
+  "info": "Device identity and fraud checks.",
   "patterns": {
-    "urls": [
-      { "match": "h.online-metrix.net", "score": 100, "note": "ThreatMetrix domain" },
-      { "match": "online-metrix.net", "score": 95, "note": "Metrix domain" }
+    "hosts": [
+      {
+        "match": "online-metrix.net",
+        "score": 100,
+        "note": "ThreatMetrix profiling host"
+      }
     ],
-    "content": [
-      { "match": "tmx_fp", "score": 100, "note": "ThreatMetrix fingerprint" },
-      { "match": "threatmetrix", "score": 90, "note": "Brand reference" }
+    "urls": [
+      {
+        "match": "/fp/tags(\\.js)?\\?.*org_id=",
+        "score": 95,
+        "note": "ThreatMetrix profiling tag",
+        "regex": true,
+        "query": true
+      }
+    ],
+    "globals": [
+      {
+        "match": "threatmetrix",
+        "score": 95,
+        "note": "ThreatMetrix object"
+      },
+      {
+        "match": "tmx_profiling_started",
+        "score": 100,
+        "note": "Profiling flag"
+      }
     ]
   }
 }

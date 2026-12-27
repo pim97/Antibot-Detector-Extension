@@ -1,0 +1,25 @@
+{
+  "detector": {
+    "id": "signifyd",
+    "label": "Signifyd",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Signifyd",
+    "vendorUrl": "https://www.signifyd.com",
+    "icon": "vendor-default.png",
+    "color": "#2563EB",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Fraud checks for online shops.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "cdn-scripts.signifyd.com",
+        "score": 100,
+        "note": "Signifyd script"
+      }
+    ]
+  }
+}

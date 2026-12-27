@@ -10,28 +10,102 @@
     "vendorUrl": "https://www.akamai.com/products/bot-manager",
     "icon": "vendor-akamai.png",
     "color": "#0096D6",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Advanced bot detection using sensor data collection and behavioral analysis.",
+  "info": "Bot detection based on sensor data, behaviour and device signals.",
   "patterns": {
     "cookies": [
-      { "match": "_abck", "score": 100, "note": "Primary Akamai cookie" },
-      { "match": "bm_sv", "score": 95, "note": "Session verification cookie" },
-      { "match": "bm_sz", "score": 90, "note": "Size tracking cookie" },
-      { "match": "ak_bmsc", "score": 95, "note": "Bot manager session cookie" }
+      {
+        "match": "_abck",
+        "score": 100,
+        "note": "Bot Manager sensor cookie"
+      },
+      {
+        "match": "bm_sz",
+        "score": 95,
+        "note": "Bot Manager session cookie"
+      },
+      {
+        "match": "ak_bmsc",
+        "score": 95,
+        "note": "Bot Manager session cookie"
+      },
+      {
+        "match": "bm_sv",
+        "score": 95,
+        "note": "Bot Manager session cookie"
+      },
+      {
+        "match": "bm_s",
+        "score": 90,
+        "note": "Bot Manager cookie"
+      },
+      {
+        "match": "bm_so",
+        "score": 90,
+        "note": "Bot Manager cookie"
+      },
+      {
+        "match": "bm_ss",
+        "score": 90,
+        "note": "Bot Manager cookie"
+      },
+      {
+        "match": "bm_lso",
+        "score": 90,
+        "note": "Bot Manager cookie"
+      },
+      {
+        "match": "sec_cpt",
+        "score": 95,
+        "note": "Challenge cookie"
+      }
     ],
     "urls": [
-      { "match": "akam/13/", "score": 90, "note": "Akamai pixel endpoint" },
-      { "match": "akamaihd.net", "score": 75, "note": "Akamai CDN domain" }
+      {
+        "match": "/akam/\\d+/",
+        "score": 95,
+        "note": "Akamai pixel endpoint",
+        "regex": true
+      },
+      {
+        "match": "/.well-known/sbsd",
+        "score": 90,
+        "note": "Akamai script path"
+      },
+      {
+        "match": "/_sec/cp_challenge/",
+        "score": 100,
+        "note": "Akamai challenge"
+      }
     ],
     "content": [
-      { "match": "bmak.js", "score": 100, "note": "Bot manager script" },
-      { "match": "_BmfpBSUID", "score": 90, "note": "Fingerprint session ID" }
+      {
+        "match": "bmak.",
+        "score": 85,
+        "note": "Bot Manager object in page code",
+        "caseSensitive": true
+      },
+      {
+        "match": "errors.edgesuite.net",
+        "score": 90,
+        "note": "Akamai refused the visit",
+        "blockPage": true
+      }
     ],
     "globals": [
-      { "match": "bmak", "score": 100, "note": "Bot manager API object" },
-      { "match": "_abck", "score": 95, "note": "Akamai cookie variable" }
+      {
+        "match": "bmak",
+        "score": 100,
+        "note": "Bot Manager object"
+      }
+    ],
+    "dom": [
+      {
+        "match": "#sec-if-cpt-container",
+        "score": 100,
+        "note": "Akamai challenge container"
+      }
     ]
   }
 }

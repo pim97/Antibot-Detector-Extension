@@ -1,25 +1,62 @@
 {
   "detector": {
     "id": "webgl-fingerprint",
-    "label": "WebGL Fingerprinting",
+    "label": "WebGL Fingerprint",
     "active": true,
     "type": "fingerprint"
   },
   "meta": {
-    "technique": "Browser API",
-    "infoUrl": "https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API",
     "icon": "vendor-default.png",
-    "color": "#EC4899",
-    "updatedAt": "2025-01-03"
+    "color": "#8B5CF6",
+    "updatedAt": "2026-12-27"
   },
-  "info": "Extracts GPU and driver information through WebGL API for device identification.",
+  "info": "Reads graphics card details.",
   "patterns": {
     "jsHooks": [
-      { "target": "WebGLRenderingContext.prototype.getParameter", "score": 95, "note": "Gets WebGL parameters including GPU info" },
-      { "target": "WebGLRenderingContext.prototype.getExtension", "score": 90, "note": "Gets supported WebGL extensions" },
-      { "target": "WebGL2RenderingContext.prototype.getParameter", "score": 95, "note": "Gets WebGL2 parameters" },
-      { "target": "WebGLRenderingContext.prototype.getSupportedExtensions", "score": 85, "note": "Lists all supported extensions" },
-      { "target": "WebGLRenderingContext.prototype.getShaderPrecisionFormat", "score": 80, "note": "Gets shader precision" }
+      {
+        "target": "WebGLRenderingContext.getParameter",
+        "score": 75,
+        "note": "Reads graphics parameters",
+        "min": 10
+      },
+      {
+        "target": "WebGLRenderingContext.getSupportedExtensions",
+        "score": 70,
+        "note": "Lists graphics extensions"
+      },
+      {
+        "target": "WebGLRenderingContext.getShaderPrecisionFormat",
+        "score": 80,
+        "note": "Reads shader precision",
+        "min": 4
+      },
+      {
+        "target": "WebGLRenderingContext.readPixels",
+        "score": 75,
+        "note": "Reads a drawn 3D image"
+      },
+      {
+        "target": "WebGL2RenderingContext.getParameter",
+        "score": 75,
+        "note": "Reads graphics parameters",
+        "min": 10
+      },
+      {
+        "target": "WebGL2RenderingContext.getSupportedExtensions",
+        "score": 70,
+        "note": "Lists graphics extensions"
+      },
+      {
+        "target": "WebGL2RenderingContext.getShaderPrecisionFormat",
+        "score": 80,
+        "note": "Reads shader precision",
+        "min": 4
+      },
+      {
+        "target": "WebGL2RenderingContext.readPixels",
+        "score": 75,
+        "note": "Reads a drawn 3D image"
+      }
     ]
   }
 }

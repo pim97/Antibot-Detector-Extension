@@ -1,0 +1,37 @@
+{
+  "detector": {
+    "id": "captchafox",
+    "label": "CaptchaFox",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "CaptchaFox",
+    "vendorUrl": "https://captchafox.com",
+    "icon": "vendor-default.png",
+    "color": "#F97316",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "European CAPTCHA service.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "cdn.captchafox.com",
+        "score": 100,
+        "note": "CaptchaFox script"
+      },
+      {
+        "match": "api.captchafox.com",
+        "score": 100,
+        "note": "CaptchaFox API"
+      }
+    ],
+    "dom": [
+      {
+        "match": ".captchafox",
+        "score": 90,
+        "note": "CaptchaFox container"
+      }
+    ]
+  }
+}

@@ -10,17 +10,21 @@
     "vendorUrl": "https://cheq.ai",
     "icon": "vendor-default.png",
     "color": "#FF5722",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "Go-to-market security platform for ad fraud and bot detection.",
+  "info": "Detects invalid and bot traffic for marketing teams. Also sold as ClickCease.",
   "patterns": {
-    "urls": [
-      { "match": "cheq.ai", "score": 100, "note": "CHEQ domain" },
-      { "match": "cheqzone.com", "score": 95, "note": "CHEQ tracking domain" }
-    ],
-    "content": [
-      { "match": "cheq", "score": 80, "note": "CHEQ reference" }
+    "hosts": [
+      {
+        "match": "cheqzone.com",
+        "score": 100,
+        "note": "CHEQ tag host"
+      },
+      {
+        "match": "clickcease.com",
+        "score": 95,
+        "note": "ClickCease tag host"
+      }
     ]
   }
 }

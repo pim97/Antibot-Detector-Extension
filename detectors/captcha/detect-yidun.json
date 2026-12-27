@@ -1,0 +1,49 @@
+{
+  "detector": {
+    "id": "yidun",
+    "label": "NetEase Yidun",
+    "active": true,
+    "type": "captcha"
+  },
+  "meta": {
+    "vendor": "NetEase",
+    "vendorUrl": "https://dun.163.com",
+    "icon": "vendor-default.png",
+    "color": "#DC2626",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Slider and click CAPTCHA used mostly on Chinese sites.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "cstaticdun.126.net",
+        "score": 100,
+        "note": "Yidun script"
+      },
+      {
+        "match": "c.dun.163.com",
+        "score": 100,
+        "note": "Yidun API"
+      },
+      {
+        "match": "c.dun.163yun.com",
+        "score": 100,
+        "note": "Yidun API"
+      }
+    ],
+    "globals": [
+      {
+        "match": "initNECaptcha",
+        "score": 100,
+        "note": "Yidun object"
+      }
+    ],
+    "dom": [
+      {
+        "match": ".yidun",
+        "score": 95,
+        "note": "Yidun container"
+      }
+    ]
+  }
+}

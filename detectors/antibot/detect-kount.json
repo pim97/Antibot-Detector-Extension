@@ -1,0 +1,30 @@
+{
+  "detector": {
+    "id": "kount",
+    "label": "Kount",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Equifax",
+    "vendorUrl": "https://kount.com",
+    "icon": "vendor-default.png",
+    "color": "#9333EA",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Device collection and fraud checks for payments.",
+  "patterns": {
+    "hosts": [
+      {
+        "match": "kaptcha.com",
+        "score": 100,
+        "note": "Kount collector"
+      },
+      {
+        "match": "kount.net",
+        "score": 95,
+        "note": "Kount host"
+      }
+    ]
+  }
+}

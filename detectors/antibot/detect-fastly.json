@@ -1,0 +1,33 @@
+{
+  "detector": {
+    "id": "fastly",
+    "label": "Fastly Bot Management",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Fastly",
+    "vendorUrl": "https://www.fastly.com/products/bot-management",
+    "icon": "vendor-default.png",
+    "color": "#FF282D",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Client challenges at the Fastly edge.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "_fs_ch_",
+        "score": 95,
+        "note": "Client challenge cookie",
+        "prefix": true
+      }
+    ],
+    "urls": [
+      {
+        "match": "/_fs-ch-",
+        "score": 95,
+        "note": "Client challenge path"
+      }
+    ]
+  }
+}

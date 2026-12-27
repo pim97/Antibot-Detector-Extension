@@ -10,16 +10,17 @@
     "vendorUrl": "https://www.captcha.eu",
     "icon": "vendor-default.png",
     "color": "#2563EB",
-    "updatedAt": "2025-01-03",
-    "scrappeyBypass": "https://docs.scrappey.com"
+    "updatedAt": "2026-12-27"
   },
-  "info": "European GDPR-compliant CAPTCHA service.",
+  "info": "European CAPTCHA service.",
   "patterns": {
     "urls": [
-      { "match": "captcha.eu", "score": 100, "note": "Captcha.eu domain" }
-    ],
-    "content": [
-      { "match": "captcha.eu", "score": 90, "note": "Captcha.eu reference" }
+      {
+        "match": "^https://\\w+\\.captcha\\.(eu|at)/sdk\\.js",
+        "score": 100,
+        "note": "Captcha.eu script",
+        "regex": true
+      }
     ]
   }
 }

@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "id": "jiasule",
+    "label": "Jiasule (Knownsec)",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Knownsec",
+    "vendorUrl": "https://www.yunaq.com",
+    "icon": "vendor-default.png",
+    "color": "#0EA5E9",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Chinese CDN firewall with a JavaScript challenge.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "__jsluid_",
+        "score": 95,
+        "note": "Visitor cookie",
+        "prefix": true
+      },
+      {
+        "match": "__jsl_clearance",
+        "score": 100,
+        "note": "Clearance cookie",
+        "prefix": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "detector": {
+    "id": "anubis",
+    "label": "Anubis",
+    "active": true,
+    "type": "antibot"
+  },
+  "meta": {
+    "vendor": "Techaro",
+    "vendorUrl": "https://anubis.techaro.lol",
+    "icon": "vendor-default.png",
+    "color": "#B45309",
+    "updatedAt": "2026-12-27"
+  },
+  "info": "Open source proof-of-work gate against scrapers.",
+  "patterns": {
+    "cookies": [
+      {
+        "match": "techaro\\.lol-anubis",
+        "score": 100,
+        "note": "Anubis cookie",
+        "regex": true
+      }
+    ],
+    "urls": [
+      {
+        "match": "/.within.website/x/cmd/anubis/",
+        "score": 100,
+        "note": "Anubis script path"
+      }
+    ],
+    "dom": [
+      {
+        "match": "#anubis_challenge",
+        "score": 100,
+        "note": "Anubis challenge data"
+      },
+      {
+        "match": "#anubis_version",
+        "score": 100,
+        "note": "Anubis version data"
+      }
+    ]
+  }
+}
