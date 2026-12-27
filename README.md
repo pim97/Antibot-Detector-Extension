@@ -110,7 +110,7 @@ that a site changed its protection or that a vendor changed its signature.
 ## Privacy
 
 - All detection happens locally in your browser
-- Only the names of matched rules are kept, until the browser closes. Cookie values are never stored
+- The page address, its status code and the matched rules are kept on your device until the tab or browser closes. Cookie values are never stored
 - No data is sent anywhere (except optional Scrappey API balance check)
 - Open source — audit the code yourself
 
