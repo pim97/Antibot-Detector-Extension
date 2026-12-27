@@ -129,6 +129,8 @@
       </div>
     </section>
 
+    <p class="scan-note" id="scanNote" hidden>Response headers, protected cookies and fingerprinting are only checked with automatic scanning. You can turn it on in Settings.</p>
+
     <!-- Action Buttons -->
     <footer class="actions-footer">
       <button class="action-btn secondary" id="copyBtn" title="Copy detection report">
@@ -137,6 +139,14 @@
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
         </svg>
         <span>Copy Report</span>
+      </button>
+      <button class="action-btn secondary" id="screenshotBtn" title="Save the detections as an image">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span>Screenshot</span>
       </button>
       <button class="action-btn primary" id="rescanBtn" title="Rescan current page">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -171,7 +181,7 @@
         <div class="setting-group">
           <div class="setting-info">
             <span class="setting-label">Show Fingerprinting</span>
-            <span class="setting-desc">Detect browser fingerprinting APIs</span>
+            <span class="setting-desc">Needs automatic scanning</span>
           </div>
           <div class="setting-control">
             <label class="switch">
@@ -182,8 +192,8 @@
         </div>
         <div class="setting-group">
           <div class="setting-info">
-            <span class="setting-label">Auto-scan on load</span>
-            <span class="setting-desc">Automatically scan pages when they load</span>
+            <span class="setting-label">Scan pages automatically</span>
+            <span class="setting-desc">Also reads response headers and fingerprinting. Chrome asks for access to all sites</span>
           </div>
           <div class="setting-control">
             <label class="switch">
@@ -232,6 +242,7 @@
     </aside>
   </div>
 
+  <script src="lib/html2canvas.min.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

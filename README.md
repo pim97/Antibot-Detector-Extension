@@ -51,8 +51,8 @@ Each detection shows what triggered it (cookies, requests, headers, page element
 
 ### Settings
 
-- **Show Fingerprinting** — Watch for fingerprinting. While this is off, the extension changes nothing in the page
-- **Auto-scan on load** — Scan every page, or only when you open the popup and click **Rescan**
+- **Scan pages automatically** — Off by default: a page is scanned when you click the icon. When you turn it on, Chrome asks for access to all sites, and response headers and fingerprinting are checked too
+- **Show Fingerprinting** — Watch for fingerprinting while scanning automatically. While this is off, the extension changes nothing in the page
 - **Scrappey API Key** — Optional, shows your account balance
 
 ## Detection Methods

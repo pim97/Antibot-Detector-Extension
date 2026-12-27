@@ -8,11 +8,12 @@
   },
   "permissions": [
     "storage",
+    "activeTab",
     "scripting",
     "cookies",
     "webRequest"
   ],
-  "host_permissions": [
+  "optional_host_permissions": [
     "http://*/*",
     "https://*/*"
   ],

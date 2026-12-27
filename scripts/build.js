@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const { version } = require('../manifest.json');
 const files = ['manifest.json', 'background.js', 'popup.html', 'popup.css', 'popup.js',
-  'modules', 'detectors', 'assets', 'icons', 'LICENSE'];
+  'lib', 'modules', 'detectors', 'assets', 'icons', 'LICENSE'];
 const zip = path.join(root, 'dist', `scrappey-bot-detector-${version}.zip`);
 
 fs.mkdirSync(path.dirname(zip), { recursive: true });

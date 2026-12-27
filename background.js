@@ -2,31 +2,38 @@
  * Scrappey Bot Detector - background service worker
  * Collects evidence per tab (requests, headers, cookies, page) and turns it into detections.
  * Only matched rules are kept, never full request URLs, cookie values or page content.
+ *
+ * Without access to all sites (the default) a page is scanned when the popup opens on it.
+ * With that access, which the user grants in Settings, every page is scanned as it loads
+ * and response headers and fingerprinting calls count too.
  */
 importScripts('modules/detect-core.js', 'modules/page-collector.js');
 
 const HOOK_SCRIPT_ID = 'scrappey-page-hooks';
 const RESCAN_DELAY = 3000;
+const ALL_SITES = { origins: ['http://*/*', 'https://*/*'] };
 const DEFAULTS = {
   scrappey_enabled: true,
-  scrappey_show_fingerprinting: true,
-  scrappey_auto_scan: true
+  scrappey_show_fingerprinting: true
 };
 
 let detectors = [];
 let settings = { ...DEFAULTS };
+let autoScan = false;
 const tabs = new Map();
 
 const ready = initialize();
 
 async function initialize() {
-  const [loaded, stored, session] = await Promise.all([
+  const [loaded, stored, session, allSites] = await Promise.all([
     loadDetectors(),
     chrome.storage.local.get(DEFAULTS),
-    chrome.storage.session.get(null)
+    chrome.storage.session.get(null),
+    chrome.permissions.contains(ALL_SITES)
   ]);
   detectors = loaded;
   settings = stored;
+  autoScan = allSites;
   for (const [key, value] of Object.entries(session)) {
     if (key.startsWith('tab_')) tabs.set(Number(key.slice(4)), value);
   }
@@ -49,7 +56,7 @@ async function loadDetectors() {
 let hookSync = Promise.resolve();
 function syncHooks() {
   hookSync = hookSync.then(async () => {
-    const wanted = settings.scrappey_enabled && settings.scrappey_show_fingerprinting;
+    const wanted = autoScan && settings.scrappey_enabled && settings.scrappey_show_fingerprinting;
     const [current] = await chrome.scripting.getRegisteredContentScripts({ ids: [HOOK_SCRIPT_ID] });
     if (wanted && !current) {
       await chrome.scripting.registerContentScripts([{
@@ -185,12 +192,13 @@ async function scanTab(tabId) {
   if (!isWebUrl(tab.url)) return;
 
   // No request was seen for this page (service worker, prerender, installed just now).
-  if (!tabs.has(tabId) || tabs.get(tabId).host !== hostOf(tab.url)) tabs.set(tabId, newTabState(tab.url));
+  // Without them the state cannot be told apart from a previous visit, so it starts empty.
+  if (!autoScan || !tabs.has(tabId) || tabs.get(tabId).host !== hostOf(tab.url)) tabs.set(tabId, newTabState(tab.url));
   const state = tabs.get(tabId);
   state.url = tab.url;
 
   const cookies = await chrome.cookies.getAll({ url: tab.url }).catch(() => []);
-  state.cookies = DetectCore.matchCookies(detectors, cookies.map(c => c.name));
+  const cookieNames = cookies.map(c => c.name);
 
   try {
     const { selectors, globals } = DetectCore.pageProbes(detectors);
@@ -202,6 +210,9 @@ async function scanTab(tabId) {
     });
     const page = injection && injection.result;
     if (page) {
+      cookieNames.push(...page.cookies);
+      // Without network events the page itself knows the status.
+      state.status = state.status || page.status;
       page.blocked = DetectCore.looksBlocked(state.status, page.text);
       state.page = DetectCore.matchPage(detectors, page);
       state.network = DetectCore.dedupe([
@@ -210,6 +221,7 @@ async function scanTab(tabId) {
       ]);
     }
   } catch { /* error page, or a page extensions may not read */ }
+  state.cookies = DetectCore.matchCookies(detectors, cookieNames);
 
   // The tab moved on while it was being scanned.
   if (tabs.get(tabId) !== state) return;
@@ -221,7 +233,7 @@ async function scanTab(tabId) {
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status !== 'complete') return;
   ready.then(async () => {
-    if (!settings.scrappey_enabled || !settings.scrappey_auto_scan) return;
+    if (!settings.scrappey_enabled || !autoScan) return;
     await scanTab(tabId);
     // Many protections start after the load event.
     const state = tabs.get(tabId);
@@ -252,6 +264,14 @@ chrome.storage.onChanged.addListener((changes, area) => {
   });
 });
 
+async function onAccessChanged() {
+  await ready;
+  autoScan = await chrome.permissions.contains(ALL_SITES);
+  await syncHooks();
+}
+chrome.permissions.onAdded.addListener(onAccessChanged);
+chrome.permissions.onRemoved.addListener(onAccessChanged);
+
 chrome.runtime.onInstalled.addListener(() => { ready.then(syncHooks); });
 
 // ---- Popup ----
@@ -261,14 +281,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type !== 'GET_DETECTIONS' && message.type !== 'RUN_DETECTION') return false;
   (async () => {
     await ready;
-    const known = tabs.get(message.tabId);
-    // Tabs that were open before the extension started have no scan yet.
-    if (message.type === 'RUN_DETECTION' || (settings.scrappey_auto_scan && !(known && known.scannedAt))) {
-      await scanTab(message.tabId);
-    }
+    // Opening the popup gives access to this page, so it is always scanned anew.
+    if (message.type === 'RUN_DETECTION') await scanTab(message.tabId);
     const state = tabs.get(message.tabId);
     return {
       enabled: settings.scrappey_enabled,
+      autoScan,
       scanned: Boolean(state && state.scannedAt),
       status: state ? state.status : 0,
       detections: detectionsFor(message.tabId)

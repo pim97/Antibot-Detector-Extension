@@ -11,7 +11,8 @@ let currentTabUrl = '';
 
 // Scrappey API Configuration
 const SCRAPPEY_API_BASE = 'https://publisher.scrappey.com/api/v1';
-const SCRAPPEY_WEBSITE = 'https://scrappey.com';
+
+const ALL_SITES = { origins: ['http://*/*', 'https://*/*'] };
 
 /**
  * Initialize the popup
@@ -47,11 +48,12 @@ function initializeEventListeners() {
   
   // Action buttons
   document.getElementById('copyBtn')?.addEventListener('click', copyReport);
+  document.getElementById('screenshotBtn')?.addEventListener('click', takeScreenshot);
   document.getElementById('rescanBtn')?.addEventListener('click', rescanPage);
   
   // Settings controls
   document.getElementById('showFingerprinting')?.addEventListener('change', saveSettings);
-  document.getElementById('autoScan')?.addEventListener('change', saveSettings);
+  document.getElementById('autoScan')?.addEventListener('change', handleAutoScanChange);
   
   // API Key
   document.getElementById('saveApiKey')?.addEventListener('click', saveApiKey);
@@ -72,12 +74,16 @@ async function loadCurrentTab() {
     // Update UI with tab info
     updateTabInfo(tab);
     
+    if (!/^https?:\/\//.test(tab.url || '')) {
+      updateStatus('Cannot scan this page');
+      return;
+    }
+    
     // Start scanning animation
     setMascotState('scanning');
     updateStatus('Scanning...');
     
-    // Show the scan of this tab, or run one if there is none yet
-    await loadDetections();
+    await loadDetections('RUN_DETECTION');
     
   } catch (error) {
     console.error('[Scrappey] Error loading tab:', error);
@@ -123,6 +129,8 @@ async function loadDetections(type = 'GET_DETECTIONS') {
   currentDetections = response?.detections || [];
   renderDetections(currentDetections);
   updateStats(currentDetections);
+
+  document.getElementById('scanNote').hidden = !response || response.autoScan;
 
   const count = currentDetections.length;
   setMascotState(count ? 'found' : 'idle');
@@ -448,6 +456,44 @@ async function copyReport() {
 }
 
 /**
+ * Save the popup, with all detections, as an image
+ */
+async function takeScreenshot() {
+  const btn = document.getElementById('screenshotBtn');
+  const label = btn.querySelector('span');
+  btn.disabled = true;
+  label.textContent = 'Capturing...';
+  
+  try {
+    const app = document.getElementById('app');
+    const canvas = await html2canvas(app, {
+      backgroundColor: '#0C1222',
+      scale: 2,
+      logging: false,
+      width: app.scrollWidth,
+      height: app.scrollHeight,
+      windowWidth: app.scrollWidth,
+      windowHeight: app.scrollHeight
+    });
+    const host = new URL(currentTabUrl).hostname.replace(/[^a-z0-9]/gi, '_').slice(0, 30);
+    const time = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = `scrappey-detections_${host}_${time}.png`;
+    link.click();
+    label.textContent = 'Saved!';
+  } catch (error) {
+    console.error('[Scrappey] Screenshot failed:', error);
+    label.textContent = 'Failed';
+  }
+  
+  setTimeout(() => {
+    btn.disabled = false;
+    label.textContent = 'Screenshot';
+  }, 2000);
+}
+
+/**
  * Generate a text report of detections
  */
 function generateReport() {
@@ -499,7 +545,6 @@ async function loadSettings() {
     const result = await chrome.storage.local.get([
       'scrappey_enabled',
       'scrappey_show_fingerprinting',
-      'scrappey_auto_scan',
       'scrappey_api_key'
     ]);
     
@@ -516,7 +561,7 @@ async function loadSettings() {
     
     const autoScan = document.getElementById('autoScan');
     if (autoScan) {
-      autoScan.checked = result.scrappey_auto_scan !== false;
+      autoScan.checked = await chrome.permissions.contains(ALL_SITES);
     }
     
     const apiKeyInput = document.getElementById('apiKeyInput');
@@ -532,11 +577,28 @@ async function loadSettings() {
 async function saveSettings() {
   try {
     await chrome.storage.local.set({
-      scrappey_show_fingerprinting: document.getElementById('showFingerprinting')?.checked ?? true,
-      scrappey_auto_scan: document.getElementById('autoScan')?.checked ?? true
+      scrappey_show_fingerprinting: document.getElementById('showFingerprinting')?.checked ?? true
     });
   } catch (error) {
     console.error('[Scrappey] Error saving settings:', error);
+  }
+}
+
+/**
+ * Automatic scanning needs access to all sites. Chrome asks the user, and may close the
+ * popup while it does, so the background listens for the answer too.
+ */
+async function handleAutoScanChange(e) {
+  const box = e.target;
+  try {
+    if (box.checked) {
+      box.checked = await chrome.permissions.request(ALL_SITES);
+    } else {
+      await chrome.permissions.remove(ALL_SITES);
+    }
+  } catch (error) {
+    console.error('[Scrappey] Error changing site access:', error);
+    box.checked = !box.checked;
   }
 }
 

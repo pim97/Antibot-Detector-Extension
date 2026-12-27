@@ -10,7 +10,9 @@ const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const root = path.join(__dirname, '..');
+const { extensionWithAllSites } = require('./extension-copy.js');
+
+const root = extensionWithAllSites();
 const filter = process.argv[2] || '';
 const sites = require('./live-sites.json').filter(site => site.url.includes(filter));
 const PARALLEL = 8;
@@ -62,7 +64,7 @@ const PARALLEL = 8;
     }));
   } finally {
     await context.close();
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    for (const dir of [profile, root]) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
   console.log(`\n${sites.length - failed} of ${sites.length} as expected`);
   process.exitCode = failed ? 1 : 0;

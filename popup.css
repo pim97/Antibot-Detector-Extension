@@ -1193,3 +1193,30 @@ body {
   color: #34D399 !important;
 }
 
+/* ===== FOOTER WITH FOUR BUTTONS ===== */
+.actions-footer {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.actions-footer .action-btn {
+  flex: 1 1 auto;
+  min-width: 90px;
+}
+
+.actions-footer .action-btn.brand {
+  flex: 1 1 100%;
+}
+
+.action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.scan-note {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #94A3B8;
+}
