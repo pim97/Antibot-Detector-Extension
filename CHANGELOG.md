@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0 - 2026-12-29
+
+### Changed
+- New popup: the protections of a page are caught in Tealy's web, the surest ones closest to Tealy. Click one to see
+  its evidence. Pages with many protections also have a list view.
+- The buttons stay in view however much is found. Settings fill the popup.
+- The Image button saves the web with every detection and its evidence written out below it.
+- Everything can be reached with the keyboard, and animations follow the "reduce motion" setting of the system.
+
+### Fixed
+- Pages that Chrome keeps closed to extensions no longer look like pages without protections.
+- A 404 or 500 is no longer described as a refusal.
+
 ## 2.0.0 - 2026-12-27
 
 ### Added

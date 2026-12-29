@@ -47,7 +47,7 @@ Each detection shows what triggered it (cookies, requests, headers, page element
 
 1. Visit any website
 2. Click the Scrappey icon in your toolbar
-3. View detected protections with confidence levels
+3. Click a protection in Tealy's web to see its confidence and what gave it away. The list button shows them all in rows
 
 ### Settings
 

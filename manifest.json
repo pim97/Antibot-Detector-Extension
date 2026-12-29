@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Scrappey Bot Detector",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Detect anti-bot systems, CAPTCHAs, and fingerprinting technologies on any website. Powered by Scrappey.com",
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"

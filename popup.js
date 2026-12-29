@@ -1,34 +1,37 @@
 /**
  * Scrappey Bot Detector - Popup Script
- * Unique spider-themed dashboard with Scrappey API integration
+ * The protections of the current page, caught in Tealy's web.
  */
 
 // Global state
 let currentDetections = [];
-let isScanning = false;
 let currentTabId = null;
 let currentTabUrl = '';
+let selectedId = null;
+let showList = false;
+/** scanning | paused | unreadable | failed | waiting | done */
+let view = 'scanning';
+let httpStatus = 0;
+let autoScanOn = true;
 
 // Scrappey API Configuration
 const SCRAPPEY_API_BASE = 'https://publisher.scrappey.com/api/v1';
 
 const ALL_SITES = { origins: ['http://*/*', 'https://*/*'] };
 
+const $ = id => document.getElementById(id);
+
 /**
  * Initialize the popup
  */
 document.addEventListener('DOMContentLoaded', async () => {
-  // Initialize UI elements
+  drawWeb();
   initializeEventListeners();
-  
-  document.getElementById('version').textContent = `v${chrome.runtime.getManifest().version}`;
-  
-  // Load settings
+  $('version').textContent = `v${chrome.runtime.getManifest().version}`;
+
   await loadSettings();
-  
-  // Get current tab and load detections
   await loadCurrentTab();
-  
+
   // Check Scrappey API status if key is configured
   await checkScrappeyBalance();
 });
@@ -37,27 +40,28 @@ document.addEventListener('DOMContentLoaded', async () => {
  * Initialize all event listeners
  */
 function initializeEventListeners() {
-  // Main toggle
-  const enableToggle = document.getElementById('enableToggle');
-  enableToggle?.addEventListener('change', handleToggleChange);
-  
-  // Settings panel
-  document.getElementById('settingsBtn')?.addEventListener('click', openSettings);
-  document.getElementById('closeSettings')?.addEventListener('click', closeSettings);
-  document.getElementById('settingsOverlay')?.addEventListener('click', closeSettings);
-  
-  // Action buttons
-  document.getElementById('copyBtn')?.addEventListener('click', copyReport);
-  document.getElementById('screenshotBtn')?.addEventListener('click', takeScreenshot);
-  document.getElementById('rescanBtn')?.addEventListener('click', rescanPage);
-  
-  // Settings controls
-  document.getElementById('showFingerprinting')?.addEventListener('change', saveSettings);
-  document.getElementById('autoScan')?.addEventListener('change', handleAutoScanChange);
-  
-  // API Key
-  document.getElementById('saveApiKey')?.addEventListener('click', saveApiKey);
-  document.getElementById('checkBalance')?.addEventListener('click', checkScrappeyBalance);
+  $('enableToggle').addEventListener('change', handleToggleChange);
+
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('closeSettings').addEventListener('click', closeSettings);
+
+  $('viewBtn').addEventListener('click', () => setListView(!showList));
+  $('copyBtn').addEventListener('click', copyReport);
+  $('screenshotBtn').addEventListener('click', takeScreenshot);
+  $('rescanBtn').addEventListener('click', scan);
+  $('scanMoreBtn').addEventListener('click', () => $('autoScan').click());
+
+  $('showFingerprinting').addEventListener('change', saveSettings);
+  $('autoScan').addEventListener('change', handleAutoScanChange);
+
+  $('saveApiKey').addEventListener('click', saveApiKey);
+  $('checkBalance').addEventListener('click', checkScrappeyBalance);
+}
+
+/** Chrome keeps extensions out of its own pages and out of its store. */
+function isReadable(url) {
+  return /^https?:\/\//.test(url || '') &&
+    !/^https:\/\/(chromewebstore\.google\.com|chrome\.google\.com\/webstore)(\/|$)/.test(url);
 }
 
 /**
@@ -66,59 +70,55 @@ function initializeEventListeners() {
 async function loadCurrentTab() {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab) return;
-    
-    currentTabId = tab.id;
-    currentTabUrl = tab.url;
-    
-    // Update UI with tab info
-    updateTabInfo(tab);
-    
-    if (!/^https?:\/\//.test(tab.url || '')) {
-      updateStatus('Cannot scan this page');
+    if (!tab) {
+      view = 'failed';
+      render();
       return;
     }
-    
-    // Start scanning animation
-    setMascotState('scanning');
-    updateStatus('Scanning...');
-    
-    await loadDetections('RUN_DETECTION');
-    
+    currentTabId = tab.id;
+    currentTabUrl = tab.url || '';
+    $('siteUrl').textContent = describeUrl(currentTabUrl);
+    $('siteUrl').title = currentTabUrl;
+    await scan();
   } catch (error) {
     console.error('[Scrappey] Error loading tab:', error);
-    updateStatus('Error loading page');
+    view = 'failed';
+    render();
+  }
+}
+
+function describeUrl(address) {
+  try {
+    const url = new URL(address);
+    if (!/^https?:$/.test(url.protocol)) return address;
+    return url.hostname + (url.pathname !== '/' ? url.pathname : '');
+  } catch {
+    return address;
   }
 }
 
 /**
- * Update tab information display
+ * Scan the current page and show what was found
  */
-function updateTabInfo(tab) {
-  const faviconEl = document.getElementById('siteFavicon');
-  const urlEl = document.getElementById('siteUrl');
-  
-  if (faviconEl && tab.favIconUrl) {
-    faviconEl.src = tab.favIconUrl;
-    faviconEl.style.display = 'block';
-  } else if (faviconEl) {
-    faviconEl.style.display = 'none';
+async function scan() {
+  if ($('enableToggle').checked && isReadable(currentTabUrl)) {
+    view = 'scanning';
+    render();
   }
-  
-  if (urlEl) {
-    try {
-      const url = new URL(tab.url);
-      urlEl.textContent = url.hostname + (url.pathname !== '/' ? url.pathname : '');
-    } catch {
-      urlEl.textContent = tab.url || 'Unknown';
-    }
-  }
+  await loadDetections('RUN_DETECTION');
 }
 
 /**
  * Show the detections of the current tab
  */
 async function loadDetections(type = 'GET_DETECTIONS') {
+  if (!isReadable(currentTabUrl)) {
+    currentDetections = [];
+    view = $('enableToggle').checked ? 'unreadable' : 'paused';
+    render();
+    return;
+  }
+
   let response;
   try {
     response = await chrome.runtime.sendMessage({ type, tabId: currentTabId });
@@ -127,358 +127,312 @@ async function loadDetections(type = 'GET_DETECTIONS') {
   }
 
   currentDetections = response?.detections || [];
-  renderDetections(currentDetections);
-  updateStats(currentDetections);
-
-  document.getElementById('scanNote').hidden = !response || response.autoScan;
-
-  const count = currentDetections.length;
-  setMascotState(count ? 'found' : 'idle');
-  if (!response) {
-    updateStatus('Scan failed');
-  } else if (!response.enabled) {
-    updateStatus('Disabled');
-  } else if (!response.scanned) {
-    updateStatus('Not scanned yet');
-  } else if (response.status >= 400) {
-    // An error status usually means that the page itself was refused.
-    updateStatus(`HTTP ${response.status}: page refused or challenged`);
-  } else {
-    updateStatus(count ? `Found ${count} item${count > 1 ? 's' : ''}` : 'No protections detected');
-  }
+  httpStatus = response?.status || 0;
+  autoScanOn = response ? response.autoScan : true;
+  if (!response) view = 'failed';
+  else if (!response.enabled) view = 'paused';
+  else if (!response.scanned) view = 'waiting';
+  else view = 'done';
+  render();
 }
 
-/**
- * Update mascot state (idle, scanning, found)
- */
-function setMascotState(state) {
-  const mascot = document.getElementById('tealyMascot');
-  const logo = document.getElementById('tealyLogo');
-  
-  if (!mascot) return;
-  
-  // Remove existing state classes
-  mascot.classList.remove('scanning', 'found');
-  
-  // Set mascot image based on state
-  switch (state) {
-    case 'scanning':
-      mascot.src = 'assets/tealy-scanning.svg';
-      mascot.classList.add('scanning');
-      break;
-    case 'found':
-      mascot.src = 'assets/tealy-found.svg';
-      mascot.classList.add('found');
-      break;
-    default:
-      mascot.src = 'assets/tealy-idle.svg';
-  }
-  
-  // Update logo too
-  if (logo) {
-    logo.src = mascot.src;
-  }
-}
+// ---- The web ----
 
-/**
- * Update status text
- */
-function updateStatus(text) {
-  const statusEl = document.querySelector('.status-text');
-  if (statusEl) {
-    statusEl.textContent = text;
-  }
-}
+const WEB_CENTER = { x: 210, y: 186 };
+/** More catches than this no longer fit around Tealy; the list shows them all. */
+const MAX_NODES = 8;
 
-/**
- * Update statistics cards
- */
-function updateStats(detections) {
-  const stats = { antibot: 0, captcha: 0, fingerprint: 0 };
-  detections.forEach(d => { stats[d.type]++; });
-  
-  document.getElementById('antibotCount').textContent = stats.antibot;
-  document.getElementById('captchaCount').textContent = stats.captcha;
-  document.getElementById('fingerprintCount').textContent = stats.fingerprint;
-  
-  // Update status card
-  const statusCard = document.getElementById('statusCard');
-  const statusText = document.getElementById('statusText');
-  const total = detections.length;
-  // Fingerprinting alone does not block anyone, so it does not raise the level.
-  const protections = stats.antibot + stats.captcha;
-  
-  statusCard.classList.remove('warning', 'danger');
-  
-  if (protections === 0) {
-    statusText.textContent = 'Clean';
-  } else if (protections <= 2) {
-    statusText.textContent = 'Low';
-    statusCard.classList.add('warning');
-  } else {
-    statusText.textContent = 'High';
-    statusCard.classList.add('danger');
-  }
-  
-  // Update results count
-  document.getElementById('resultsCount').textContent = `${total} found`;
-}
+const TYPE_NAMES = { antibot: 'Anti-bot', captcha: 'CAPTCHA', fingerprint: 'Fingerprint' };
 
-/**
- * Render detection cards
- */
-function renderDetections(detections) {
-  const container = document.getElementById('resultsList');
-  const emptyState = document.getElementById('emptyState');
-  
-  if (!container) return;
-  
-  // Clear existing cards (keep empty state)
-  const existingCards = container.querySelectorAll('.detection-card');
-  existingCards.forEach(card => card.remove());
-  
-  if (detections.length === 0) {
-    emptyState.classList.remove('hidden');
-    return;
-  }
-  
-  emptyState.classList.add('hidden');
-  
-  detections.forEach(detection => {
-    const card = createDetectionCard(detection);
-    container.appendChild(card);
-  });
-}
+const TYPE_ICONS = {
+  antibot: '<path d="M12 21s7-3.5 7-9.5V5.5L12 3 5 5.5v6c0 6 7 9.5 7 9.5z"></path>',
+  captcha: '<rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="m8 12 3 3 5-6"></path>',
+  fingerprint: '<path d="M6 17c1-2 1-4 1-6a5 5 0 0 1 10 0c0 3 0 5-1 8M12 11c0 4-.5 7-2 10M4 12c0-5 3-9 8-9"></path>'
+};
 
-/**
- * Format detection reasons into readable HTML
- */
-function formatDetectionReasons(matches) {
-  if (!matches || matches.length === 0) {
-    return '<div class="reason-item">No specific triggers recorded</div>';
-  }
-  
-  // Group matches by type for cleaner display
-  const grouped = {};
-  matches.forEach(match => {
-    const type = match.type || 'other';
-    if (!grouped[type]) {
-      grouped[type] = [];
-    }
-    grouped[type].push(match);
-  });
-  
-  // User-friendly type names and icons
-  const typeInfo = {
-    'cookie': { name: 'Cookie Found', icon: '🍪', description: 'A tracking cookie was detected' },
-    'url': { name: 'Script Loaded', icon: '📜', description: 'A protection script was loaded' },
-    'content': { name: 'Page Content', icon: '📄', description: 'Protection code found in page' },
-    'dom': { name: 'Page Element', icon: '🔲', description: 'A CAPTCHA or challenge element exists' },
-    'window': { name: 'Browser Variable', icon: '🌐', description: 'Protection variable detected in browser' },
-    'js_hook': { name: 'API Monitoring', icon: '🎣', description: 'Browser API is being monitored' },
-    'header': { name: 'HTTP Header', icon: '📨', description: 'Protection header detected' }
-  };
-  
-  let html = '';
-  
-  for (const [type, typeMatches] of Object.entries(grouped)) {
-    const info = typeInfo[type] || { name: type, icon: '🔍', description: 'Detection trigger' };
-    
-    typeMatches.forEach(match => {
-      const rule = match.rule || match.description || 'Unknown trigger';
-      const shortRule = rule.length > 50 ? rule.substring(0, 47) + '...' : rule;
-      
-      html += `
-        <div class="reason-item">
-          <span class="reason-icon">${info.icon}</span>
-          <div class="reason-content">
-            <span class="reason-type">${escapeHtml(info.name)}</span>
-            <span class="reason-detail" title="${escapeHtml(rule)}">${escapeHtml(shortRule)}</span>
-          </div>
-        </div>
-      `;
-    });
-  }
-  
-  return html;
-}
+const EVIDENCE_NAMES = {
+  cookie: 'Cookie',
+  url: 'Request',
+  content: 'Page code',
+  dom: 'Element',
+  window: 'Variable',
+  js_hook: 'API call',
+  header: 'Header'
+};
 
-/**
- * What a detection means for the visitor, by category. The rule file describes the product.
- */
-const CATEGORY_IMPACT = {
+/** What a detection means for the visitor. The rule file describes the product. */
+const TYPE_IMPACT = {
   antibot: 'Automated visits may be challenged, slowed down or refused.',
   captcha: 'Visitors may have to complete a challenge before they can continue.',
   fingerprint: 'These details can help recognise a device, even without cookies.'
 };
 
-/**
- * Create a detection card element
- */
-function createDetectionCard(detection) {
-  const card = document.createElement('div');
-  const category = detection.type;
-  card.className = `detection-card ${category}`;
-  
-  const confidence = detection.confidence || 0;
-  const confidenceClass = confidence >= 80 ? 'high' : confidence >= 50 ? 'medium' : 'low';
-  
-  // Get icon path
-  const iconPath = detection.icon 
-    ? `detectors/icons/${detection.icon}` 
-    : 'assets/tealy-idle.svg';
-  
-  // Get top matches
-  const matches = detection.matches || [];
-  const displayMatches = matches.slice(0, 3);
-  const moreCount = Math.max(0, matches.length - 3);
-  
-  // Format detection reasons (why it was detected)
-  const detectionReasons = formatDetectionReasons(matches);
-  
-  card.innerHTML = `
-    <div class="detection-header">
-      <div class="detection-info">
-        <div class="detection-icon">
-          <img src="${iconPath}" alt="">
-        </div>
-        <div>
-          <div class="detection-name">${escapeHtml(detection.name || 'Unknown')}</div>
-          <div class="detection-category">${escapeHtml(detection.category || 'Detection')}</div>
-        </div>
-      </div>
-      <div class="confidence-badge ${confidenceClass}">
-        ${confidence}%
-      </div>
-    </div>
-    
-    <div class="detection-description">
-      <div class="description-item">
-        <span class="description-label">What is it?</span>
-        <span class="description-text">${escapeHtml(detection.description)}</span>
-      </div>
-      <div class="description-item">
-        <span class="description-label">Impact</span>
-        <span class="description-text">${CATEGORY_IMPACT[detection.type]}</span>
-      </div>
-    </div>
-    
-    <div class="detection-reasons">
-      <div class="reasons-header">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-          <line x1="12" y1="17" x2="12.01" y2="17"></line>
-        </svg>
-        <span>Why was this detected?</span>
-      </div>
-      <div class="reasons-list">
-        ${detectionReasons}
-      </div>
-    </div>
-    
-    <div class="detection-footer">
-      <div class="detection-matches">
-        ${displayMatches.map(m => `<span class="match-tag">${escapeHtml(m.type || 'match')}</span>`).join('')}
-        ${moreCount > 0 ? `<span class="match-tag">+${moreCount} more</span>` : ''}
-      </div>
-      ${detection.website ? `<a href="${escapeHtml(detection.website)}" target="_blank" rel="noopener" class="bypass-btn" title="Open the vendor's website">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-          <polyline points="15 3 21 3 21 9"></polyline>
-          <line x1="10" y1="14" x2="21" y2="3"></line>
-        </svg>
-        About
-      </a>` : ''}
-    </div>
-  `;
-  
-  return card;
+const sureness = confidence => (confidence >= 90 ? 'Certain' : confidence >= 65 ? 'Likely' : 'Possible');
+
+/** Statuses that sites use to turn a visitor away; a 404 or 500 is no refusal. */
+const isRefusal = status => [401, 403, 405, 429, 503].includes(status);
+
+function drawWeb() {
+  const point = (degrees, radius) => {
+    const angle = degrees * Math.PI / 180;
+    return `${(WEB_CENTER.x + radius * Math.cos(angle)).toFixed(1)} ${(WEB_CENTER.y + radius * Math.sin(angle)).toFixed(1)}`;
+  };
+  let path = '';
+  for (let angle = 10; angle < 370; angle += 30) {
+    path += `M${point(angle, 0)}L${point(angle, 330)}`;
+    for (const radius of [48, 78, 110, 144, 180, 220, 264]) {
+      path += `M${point(angle, radius)}Q${point(angle + 15, radius * 0.84)} ${point(angle + 30, radius)}`;
+    }
+  }
+  $('webSilk').setAttribute('d', path);
 }
 
-/**
- * Rescan the current page
- */
-async function rescanPage() {
-  const btn = document.getElementById('rescanBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span class="loading-spinner"></span><span>Scanning...</span>';
+/** Spread the catches evenly around Tealy, the surest ones closest. */
+function placeNode(index, count, confidence) {
+  const degrees = count === 1 ? -40 : -90 + 180 / count + index * 360 / count;
+  const angle = degrees * Math.PI / 180;
+  const distance = 0.92 + (100 - confidence) / 50 * 0.12;
+  return {
+    x: WEB_CENTER.x + 150 * distance * Math.cos(angle),
+    y: WEB_CENTER.y + 110 * distance * Math.sin(angle)
+  };
+}
+
+/** A name that fits under a circle. The sheet shows it in full. Cut here, as the saved image knows no CSS ellipsis. */
+function shortName(name) {
+  const short = name.replace(/\s*\(.*\)$/, '').replace(/ (Bot Manage(ment|r)|Fingerprint(ing)?)$/, '');
+  return short.length > 15 ? `${short.slice(0, 14).trim()}…` : short;
+}
+
+function iconHtml(detection) {
+  if (detection.icon && detection.icon !== 'vendor-default.png') {
+    return `<img src="detectors/icons/${escapeHtml(detection.icon)}" alt="">`;
   }
-  
-  setMascotState('scanning');
-  updateStatus('Rescanning...');
-  
-  await loadDetections('RUN_DETECTION');
-  
-  if (btn) {
-    btn.disabled = false;
-    btn.innerHTML = `
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="23 4 23 10 17 10"></polyline>
-        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-      </svg>
-      <span>Rescan</span>
-    `;
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B4A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TYPE_ICONS[detection.type]}</svg>`;
+}
+
+function render() {
+  const found = view === 'done' || view === 'scanning' ? currentDetections : [];
+  if (!found.some(d => d.id === selectedId)) selectedId = found[0]?.id ?? null;
+  if (!found.length) showList = false;
+
+  const web = $('web');
+  web.classList.toggle('shaking', view === 'scanning');
+  web.classList.toggle('asleep', view === 'paused' || view === 'unreadable');
+  web.classList.toggle('listing', showList);
+  $('tealy').src = `assets/tealy-${view === 'scanning' ? 'scanning' : 'idle'}.svg`;
+
+  renderHeader(found);
+  renderNodes(found);
+  renderList(found);
+  renderSheet(found);
+  $('scanNote').hidden = view !== 'done' || autoScanOn;
+
+  const busy = view === 'scanning';
+  $('rescanBtn').disabled = busy || view === 'paused' || view === 'unreadable';
+  $('rescanBtn').textContent = busy ? 'Shaking the web' : 'Shake the web again';
+  $('copyBtn').disabled = $('screenshotBtn').disabled = view !== 'done';
+}
+
+function renderHeader(found) {
+  $('headline').textContent = {
+    scanning: 'Looking around',
+    paused: 'Paused',
+    unreadable: 'Out of reach',
+    failed: 'Scan failed',
+    waiting: 'Not scanned yet',
+    done: found.length ? `${found.length} caught` : 'Nothing caught'
+  }[view];
+
+  const badge = $('httpBadge');
+  badge.hidden = view !== 'done' || httpStatus < 400;
+  badge.textContent = isRefusal(httpStatus) ? `Refused, ${httpStatus}` : `HTTP ${httpStatus}`;
+
+  const viewBtn = $('viewBtn');
+  viewBtn.hidden = !found.length;
+  viewBtn.setAttribute('aria-pressed', String(showList));
+}
+
+/** Rebuild a group of buttons without losing the keyboard's place in it. */
+function replaceButtons(container, buttons) {
+  const focused = container.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+  container.replaceChildren(...buttons);
+  if (focused) buttons.find(b => b.dataset.id === focused)?.focus({ preventScroll: true });
+}
+
+function catchButton(detection, className, html) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.dataset.id = detection.id;
+  button.title = detection.name;
+  button.setAttribute('aria-pressed', String(detection.id === selectedId));
+  button.innerHTML = html;
+  button.addEventListener('click', () => {
+    selectedId = detection.id;
+    render();
+    $('sheetBody').scrollTop = 0;
+  });
+  return button;
+}
+
+function renderNodes(found) {
+  const fits = found.length <= MAX_NODES;
+  const shown = fits ? found : found.slice(0, MAX_NODES - 1);
+  const count = fits ? found.length : MAX_NODES;
+  let target = null;
+
+  const nodes = shown.map((detection, index) => {
+    const spot = placeNode(index, count, detection.confidence);
+    if (detection.id === selectedId) target = spot;
+    const node = catchButton(detection, 'node', `
+      <span class="node-icon">${iconHtml(detection)}</span>
+      <span class="node-label">${escapeHtml(shortName(detection.name))}</span>`);
+    node.style.left = `${spot.x}px`;
+    node.style.top = `${spot.y}px`;
+    return node;
+  });
+
+  if (!fits) {
+    const spot = placeNode(MAX_NODES - 1, count, 75);
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'node';
+    more.dataset.id = 'more';
+    more.setAttribute('aria-label', `Show all ${found.length} in a list`);
+    more.innerHTML = `<span class="node-icon">+${found.length - shown.length}</span><span class="node-label">more</span>`;
+    more.style.left = `${spot.x}px`;
+    more.style.top = `${spot.y}px`;
+    more.addEventListener('click', () => setListView(true));
+    nodes.push(more);
+    // The selected catch is one of those behind this node.
+    if (!target && selectedId) target = spot;
   }
+  replaceButtons($('webNodes'), nodes);
+
+  // Tealy looks along the thread at the selected catch.
+  const { x, y } = WEB_CENTER;
+  $('webThread').setAttribute('d', target ? `M${x} ${y}L${target.x.toFixed(1)} ${target.y.toFixed(1)}` : '');
+  const turn = target ? Math.atan2(target.y - y, target.x - x) * 180 / Math.PI + 90 : 0;
+  $('tealy').style.transform = `rotate(${(turn > 180 ? turn - 360 : turn).toFixed(1)}deg)`;
+}
+
+function renderList(found) {
+  const list = $('webList');
+  list.hidden = !showList;
+  replaceButtons(list, showList ? found.map(detection => catchButton(detection, 'row', `
+    <span class="row-icon">${iconHtml(detection)}</span>
+    <span class="row-name">${escapeHtml(detection.name)}</span>
+    <span class="row-sure">${sureness(detection.confidence)}</span>`)) : []);
+}
+
+function setListView(on) {
+  showList = on;
+  render();
+  const id = CSS.escape(selectedId || '');
+  $('webList').querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+  if (on) $('viewBtn').focus({ preventScroll: true });
+}
+
+// ---- The sheet ----
+
+const MESSAGES = {
+  scanning: ['Tealy is shaking the web', 'Checking cookies, scripts and page elements.'],
+  paused: ['Tealy is asleep', 'No page is scanned until you turn scanning back on.'],
+  unreadable: ['Tealy cannot go here', 'Chrome does not let extensions read this page. Open a website and try again.'],
+  failed: ['The scan did not finish', 'Reload the page and shake the web again.'],
+  waiting: ['This page is not scanned yet', 'Shake the web to scan it.'],
+  done: ['The web is empty', 'No anti-bot system, CAPTCHA or fingerprinting was found on this page.']
+};
+
+function catchHtml(detection) {
+  const evidence = detection.matches.map(match => `
+    <dt>${escapeHtml(EVIDENCE_NAMES[match.type] || match.type)}</dt>
+    <dd>${escapeHtml(match.rule)}</dd>`).join('');
+  return `
+    <div class="catch">
+      <div class="catch-head">
+        <h2>${escapeHtml(detection.name)}</h2>
+        <span class="catch-category">${TYPE_NAMES[detection.type]}</span>
+        <span class="catch-sure">${sureness(detection.confidence)}, ${detection.confidence}%</span>
+      </div>
+      <p class="catch-text">${TYPE_IMPACT[detection.type]}</p>
+      <dl class="evidence">${evidence}</dl>
+      <p class="catch-text">${escapeHtml(detection.description || '')}
+        ${detection.website ? `<a href="${escapeHtml(detection.website)}" target="_blank" rel="noopener">Vendor site</a>` : ''}</p>
+    </div>`;
+}
+
+function renderSheet(found) {
+  const body = $('sheetBody');
+  const selected = found.find(d => d.id === selectedId);
+  let html;
+  if (selected) {
+    html = catchHtml(selected);
+  } else {
+    const refused = view === 'done' && isRefusal(httpStatus);
+    const [title, text] = refused
+      ? ['Refused, but by whom?', `The site answered ${httpStatus}, and nothing on the page shows which protection did it.`]
+      : MESSAGES[view];
+    html = `<div class="message"><h2>${title}</h2><p class="catch-text">${text}</p>
+      ${view === 'paused' ? '<button class="btn primary" id="wakeBtn" type="button">Turn on</button>' : ''}</div>`;
+  }
+  // The live region should only speak up when something changed.
+  if (body.dataset.html === html) return;
+  body.dataset.html = html;
+  body.innerHTML = html;
+  $('wakeBtn')?.addEventListener('click', () => $('enableToggle').click());
+}
+
+// ---- Copy and image ----
+
+/** Show a short answer on a button, then its own label again. */
+function flashLabel(button, text, label) {
+  button.textContent = text;
+  setTimeout(() => { button.textContent = label; }, 2000);
 }
 
 /**
  * Copy detection report to clipboard
  */
 async function copyReport() {
-  const btn = document.getElementById('copyBtn');
-  
-  const report = generateReport();
-  
   try {
-    await navigator.clipboard.writeText(report);
-    
-    // Show success feedback
-    if (btn) {
-      btn.classList.add('copy-success');
-      const originalHtml = btn.innerHTML;
-      btn.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-        <span>Copied!</span>
-      `;
-      
-      setTimeout(() => {
-        btn.classList.remove('copy-success');
-        btn.innerHTML = originalHtml;
-      }, 2000);
-    }
+    await navigator.clipboard.writeText(generateReport());
+    flashLabel($('copyBtn'), 'Copied', 'Copy');
   } catch (error) {
     console.error('[Scrappey] Copy failed:', error);
+    flashLabel($('copyBtn'), 'Failed', 'Copy');
   }
 }
 
 /**
- * Save the popup, with all detections, as an image
+ * Save the web, with every detection written out below it, as an image
  */
 async function takeScreenshot() {
-  const btn = document.getElementById('screenshotBtn');
-  const label = btn.querySelector('span');
+  const btn = $('screenshotBtn');
+  const found = currentDetections;
+  btn.textContent = 'Saving';
   btn.disabled = true;
-  label.textContent = 'Capturing...';
-  
+
   try {
-    const app = document.getElementById('app');
-    const canvas = await html2canvas(app, {
-      backgroundColor: '#0C1222',
+    const canvas = await html2canvas($('app'), {
+      backgroundColor: '#06201F',
       scale: 2,
       logging: false,
-      width: app.scrollWidth,
-      height: app.scrollHeight,
-      windowWidth: app.scrollWidth,
-      windowHeight: app.scrollHeight,
-      // Capture the end state, not the first frame of the fade-in.
       onclone: copy => {
         const style = copy.createElement('style');
         style.textContent = '* { animation: none !important; transition: none !important; }';
         copy.head.append(style);
+        copy.documentElement.classList.add('capture');
+        copy.getElementById('web').classList.remove('listing');
+        copy.getElementById('webList').hidden = true;
+        copy.getElementById('siteUrl').textContent = new URL(currentTabUrl).hostname;
+        const body = copy.getElementById('sheetBody');
+        if (found.length) body.innerHTML = found.map(catchHtml).join('');
+        const credit = copy.createElement('p');
+        credit.className = 'capture-credit';
+        credit.textContent = 'Scrappey Bot Detector, scrappey.com';
+        body.append(credit);
       }
     });
     const host = new URL(currentTabUrl).hostname.replace(/[^a-z0-9]/gi, '_').slice(0, 30);
@@ -487,16 +441,12 @@ async function takeScreenshot() {
     link.href = canvas.toDataURL('image/png');
     link.download = `scrappey-detections_${host}_${time}.png`;
     link.click();
-    label.textContent = 'Saved!';
+    flashLabel(btn, 'Saved', 'Image');
   } catch (error) {
     console.error('[Scrappey] Screenshot failed:', error);
-    label.textContent = 'Failed';
+    flashLabel(btn, 'Failed', 'Image');
   }
-  
-  setTimeout(() => {
-    btn.disabled = false;
-    label.textContent = 'Screenshot';
-  }, 2000);
+  btn.disabled = view !== 'done';
 }
 
 /**
@@ -537,13 +487,13 @@ function generateReport() {
  * Settings Panel Functions
  */
 function openSettings() {
-  document.getElementById('settingsPanel')?.classList.add('active');
-  document.getElementById('settingsOverlay')?.classList.add('active');
+  $('settingsPanel').hidden = false;
+  $('closeSettings').focus();
 }
 
 function closeSettings() {
-  document.getElementById('settingsPanel')?.classList.remove('active');
-  document.getElementById('settingsOverlay')?.classList.remove('active');
+  $('settingsPanel').hidden = true;
+  $('settingsBtn').focus();
 }
 
 async function loadSettings() {
@@ -602,6 +552,8 @@ async function handleAutoScanChange(e) {
     } else {
       await chrome.permissions.remove(ALL_SITES);
     }
+    autoScanOn = box.checked;
+    render();
   } catch (error) {
     console.error('[Scrappey] Error changing site access:', error);
     box.checked = !box.checked;
@@ -615,7 +567,8 @@ async function handleToggleChange(e) {
     await chrome.storage.local.set({ scrappey_enabled: enabled });
     
     // Pages loaded while it was off have to be scanned now.
-    await loadDetections(enabled ? 'RUN_DETECTION' : 'GET_DETECTIONS');
+    if (enabled) await scan();
+    else await loadDetections();
   } catch (error) {
     console.error('[Scrappey] Error toggling extension:', error);
   }
