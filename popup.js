@@ -200,7 +200,7 @@ function placeNode(index, count, confidence) {
 
 /** A name that fits under a circle. The sheet shows it in full. Cut here, as the saved image knows no CSS ellipsis. */
 function shortName(name) {
-  const short = name.replace(/\s*\(.*\)$/, '').replace(/ (Bot Manage(ment|r)|Fingerprint(ing)?)$/, '');
+  const short = name.replace(/^\w+ (?=reCAPTCHA|Turnstile)/, '').replace(/\s*\(.*\)$/, '').replace(/ (Bot Manage(ment|r)|Fingerprint(ing)?)$/, '');
   return short.length > 15 ? `${short.slice(0, 14).trim()}…` : short;
 }
 
